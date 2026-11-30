@@ -1,5 +1,6 @@
 ﻿using PSP.DOMAIN.Enums;
 using PSP.DOMAIN.Exceptions;
+using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 namespace PSP.DOMAIN.Models
 {
@@ -45,17 +46,7 @@ namespace PSP.DOMAIN.Models
 
         public void Capture(Money amount)
         {
-            if (amount is null)
-                throw new ArgumentNullException(nameof(amount), "Tutar bilgisi eksik!");
-
-            if (amount.Amount <= 0)
-                throw new DomainValidationException(DomainErrorCodes.InvalidAmount, "Geçersiz tutar!");
-
-            if (Status != PaymentStatus.Authorized)
-                throw new DomainConflictException(DomainErrorCodes.PaymentNotCapturable, "Yalnızca otorize edilmiş ödeme tahsil edilebilir!");
-
-            if (amount.IsGreaterThan(Amount))
-                throw new DomainValidationException(DomainErrorCodes.AmountExceedsAuthorized, "Tahsil tutarı bloke edilen tutardan büyük olamaz!");
+            EnsureCapturable(amount);
 
             CapturedAmount = amount;
             Status = PaymentStatus.Captured;
@@ -128,6 +119,21 @@ namespace PSP.DOMAIN.Models
                 throw new DomainValidationException(
                     DomainErrorCodes.InvalidMerchantOrderId,
                     "Sipariş numarası formatı uygun değil!");
+        }
+
+        public void EnsureCapturable(Money amount)
+        {
+            if (amount is null)
+                throw new ArgumentNullException(nameof(amount), "Tutar bilgisi eksik!");
+
+            if (amount.Amount <= 0)
+                throw new DomainValidationException(DomainErrorCodes.InvalidAmount, "Geçersiz tutar!");
+
+            if (Status != PaymentStatus.Authorized)
+                throw new DomainConflictException(DomainErrorCodes.PaymentNotCapturable, "Yalnızca otorize edilmiş ödeme tahsil edilebilir!");
+
+            if (amount.IsGreaterThan(Amount))
+                throw new DomainValidationException(DomainErrorCodes.AmountExceedsAuthorized, "Tahsil tutarı bloke edilen tutardan büyük olamaz!");
         }
     }
 }

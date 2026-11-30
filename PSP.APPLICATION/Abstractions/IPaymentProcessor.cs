@@ -9,5 +9,6 @@ namespace PSP.APPLICATION.Abstractions
     public interface IPaymentProcessor
     {
         Task<AuthorizationResult> AuthorizeAsync(Payment payment,CancellationToken cancellationToken );
+        Task<CaptureResult> CaptureAsync(Payment payment,Money amount,CancellationToken cancellationToken);
     }
 }

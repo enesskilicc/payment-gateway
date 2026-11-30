@@ -10,9 +10,7 @@ namespace PSP.INFRASTRUCTURE.Persistence.Configurations
         {
             builder.ToTable("payments");
             builder.HasKey(x => x.Id);
-
-            builder.HasIndex(x => x.MerchantId);
-            builder.HasIndex(x => x.MerchantOrderId);
+            builder.HasIndex(x => new { x.MerchantId, x.MerchantOrderId });
 
             builder.OwnsOne(x => x.Amount, money =>
             {

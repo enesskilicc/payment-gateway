@@ -125,11 +125,8 @@ namespace PSP.INFRASTRUCTURE.Migrations
                     b.HasKey("Id")
                         .HasName("pk_payments");
 
-                    b.HasIndex("MerchantId")
-                        .HasDatabaseName("ix_payments_merchant_id");
-
-                    b.HasIndex("MerchantOrderId")
-                        .HasDatabaseName("ix_payments_merchant_order_id");
+                    b.HasIndex("MerchantId", "MerchantOrderId")
+                        .HasDatabaseName("ix_payments_merchant_id_merchant_order_id");
 
                     b.ToTable("payments", (string)null);
                 });

@@ -13,5 +13,10 @@ namespace PSP.INFRASTRUCTURE.Processing
         {
             return Task.FromResult(new AuthorizationResult(true, null));
         }
+
+        public Task<CaptureResult> CaptureAsync(Payment payment, Money amount, CancellationToken cancellationToken)
+        {
+            return Task.FromResult(new CaptureResult(true,null));
+        }
     }
 }
