@@ -11,5 +11,6 @@ namespace PSP.APPLICATION.Abstractions
         Task<AuthorizationResult> AuthorizeAsync(Payment payment,CancellationToken cancellationToken );
         Task<CaptureResult> CaptureAsync(Payment payment,Money amount,CancellationToken cancellationToken);
         Task<VoidResult> VoidAsync(Payment payment,CancellationToken cancellationToken);
+        Task<RefundResult> RefundAsync(Payment payment,Money amount,CancellationToken cancellationToken);
     }
 }

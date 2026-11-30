@@ -124,5 +124,32 @@ namespace PSP.APPLICATION.Payments
         }
 
 
+        public async Task<PaymentResponse?> RefundAsync(Guid id,Guid merchantId,CreateRefundRequest request, CancellationToken cancellationToken)
+        {
+            var merchant = await _merchantRepository.GetByIdAsync(merchantId, cancellationToken) ?? throw new InvalidOperationException($"Doğrulanmış merchant bulunamadı: {merchantId}");
+
+            Money refundAmount;
+            var payment = await _paymentRepository.GetByIdAsync(id, merchantId, cancellationToken);
+            if (payment is null)
+                return null;
+
+            if (request.Amount is null)
+                refundAmount = payment.RemainingRefundable;
+            else
+                refundAmount = new Money(request.Amount.Value, payment.Amount.Currency);
+
+            payment.EnsureRefundable(refundAmount);
+
+            var refundResult = await _paymentProcessor.RefundAsync(payment,refundAmount,cancellationToken);
+
+            if (refundResult.Approved)
+                payment.Refund(refundAmount);
+
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+            return PaymentResponse.FromDomain(payment);
+        }
+
+
     }
 }

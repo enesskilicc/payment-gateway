@@ -59,6 +59,8 @@ namespace PSP.INFRASTRUCTURE.Persistence.Configurations
             builder.Property(x => x.MerchantOrderId)
                 .HasMaxLength(50)
                 .IsRequired();
+
+            builder.Ignore(x => x.RemainingRefundable);
         }
     }
 }

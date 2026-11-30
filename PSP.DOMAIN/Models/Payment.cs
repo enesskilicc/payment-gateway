@@ -61,19 +61,7 @@ namespace PSP.DOMAIN.Models
 
         public void Refund(Money amount)
         {
-            if (amount is null)
-                throw new ArgumentNullException(nameof(amount), "Tutar bilgisi eksik!");
-
-            if (amount.Amount <= 0)
-                throw new DomainValidationException(DomainErrorCodes.InvalidAmount, "Geçersiz tutar!");
-
-            if (Status != PaymentStatus.Captured && Status != PaymentStatus.PartiallyRefunded)
-                throw new DomainConflictException(DomainErrorCodes.PaymentNotRefundable, "Tahsil edilmemiş işlem iade edilemez!");
-
-            var refundable = CapturedAmount.Subtract(RefundedAmount);
-
-            if (amount.IsGreaterThan(refundable))
-                throw new DomainValidationException(DomainErrorCodes.AmountExceedsRefundable, "İade edilecek tutar kalan iade tutarından büyük!");
+            EnsureRefundable(amount);
 
             RefundedAmount = RefundedAmount.Add(amount);
 
@@ -141,5 +129,22 @@ namespace PSP.DOMAIN.Models
             if (Status != PaymentStatus.Authorized)
                 throw new DomainConflictException(DomainErrorCodes.PaymentNotVoidable, "Yalnızca otorize edilmiş ödeme iptal edilebilir!");
         }
+
+        public void EnsureRefundable(Money amount)
+        {
+            if (amount is null)
+                throw new ArgumentNullException(nameof(amount), "Tutar bilgisi eksik!");
+
+            if (amount.Amount <= 0)
+                throw new DomainValidationException(DomainErrorCodes.InvalidAmount, "Geçersiz tutar!");
+
+            if (Status != PaymentStatus.Captured && Status != PaymentStatus.PartiallyRefunded)
+                throw new DomainConflictException(DomainErrorCodes.PaymentNotRefundable, "Tahsil edilmemiş işlem iade edilemez!");
+
+            if (amount.IsGreaterThan(RemainingRefundable))
+                throw new DomainValidationException(DomainErrorCodes.AmountExceedsRefundable, "İade edilecek tutar kalan iade tutarından büyük!");
+        }
+
+        public Money RemainingRefundable => CapturedAmount.Subtract(RefundedAmount);
     }
 }

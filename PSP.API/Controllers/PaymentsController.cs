@@ -74,5 +74,17 @@ namespace PSP.API.Controllers
 
             return Ok(response);
         }
+
+        [HttpPost("{id:guid}/refund")]
+        public async Task<IActionResult> Refund(Guid id, CreateRefundRequest request, CancellationToken cancellationToken)
+        {
+            var merchantId = User.GetMerchantId();
+            var response = await _paymentService.RefundAsync(id, merchantId, request, cancellationToken);
+
+            if (response is null)
+                return NotFound();
+
+            return Ok(response);
+        }
     }
 }
