@@ -49,5 +49,18 @@ namespace PSP.API.Controllers
 
             return Ok(response);
         }
+
+
+        [HttpPost("{id:guid}/capture")]
+        public async Task<IActionResult> Capture(Guid id,CapturePaymentRequest request, CancellationToken cancellationToken)
+        {
+            var merchantId = User.GetMerchantId();
+            var response = await _paymentService.CaptureAsync(id, merchantId, request, cancellationToken);
+
+            if (response is null)
+                return NotFound();
+
+            return Ok(response);
+        }
     }
 }

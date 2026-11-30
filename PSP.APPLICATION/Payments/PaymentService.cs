@@ -13,7 +13,7 @@ namespace PSP.APPLICATION.Payments
         private readonly IMerchantRepository _merchantRepository;
         private readonly IPaymentProcessor _paymentProcessor;
 
-        public PaymentService(IPaymentRepository paymentRepository, IUnitOfWork unitOfWork, IMerchantRepository merchantRepository,IPaymentProcessor paymentProcessor)
+        public PaymentService(IPaymentRepository paymentRepository, IUnitOfWork unitOfWork, IMerchantRepository merchantRepository, IPaymentProcessor paymentProcessor)
         {
             _paymentRepository = paymentRepository;
             _unitOfWork = unitOfWork;
@@ -26,7 +26,7 @@ namespace PSP.APPLICATION.Payments
             var merchant = await _merchantRepository.GetByIdAsync(merchantId, cancellationToken) ?? throw new InvalidOperationException($"Doğrulanmış merchant bulunamadı: {merchantId}");
             merchant.EnsureActive();
             var money = new Money(request.Amount, request.Currency);
-            var payment = new Payment(merchant.Id, money,request.MerchantOrderId);
+            var payment = new Payment(merchant.Id, money, request.MerchantOrderId);
             await _paymentRepository.AddAsync(payment, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
@@ -51,20 +51,51 @@ namespace PSP.APPLICATION.Payments
 
             merchant.EnsureActive();
 
-            var payment = await _paymentRepository.GetByIdAsync(id,merchantId,cancellationToken);
+            var payment = await _paymentRepository.GetByIdAsync(id, merchantId, cancellationToken);
 
             if (payment is null)
                 return null;
 
             payment.EnsureConfirmable();
 
-            var authorizeResult = await _paymentProcessor.AuthorizeAsync(payment,cancellationToken);
+            var authorizeResult = await _paymentProcessor.AuthorizeAsync(payment, cancellationToken);
 
             if (authorizeResult.Approved)
                 payment.Authorize();
 
             else
                 payment.Fail();
+
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+            return PaymentResponse.FromDomain(payment);
+        }
+
+
+        public async Task<PaymentResponse?> CaptureAsync(Guid id, Guid merchantId, CapturePaymentRequest request, CancellationToken cancellationToken)
+        {
+            Money captureAmount;
+            var merchant = await _merchantRepository.GetByIdAsync(merchantId,cancellationToken) ?? throw new InvalidOperationException($"Doğrulanmış merchant bulunamadı: {merchantId}");
+
+            merchant.EnsureActive();
+
+            var payment = await _paymentRepository.GetByIdAsync(id,merchantId,cancellationToken);
+            if (payment is null)
+                return null;
+
+            if (request.Amount is null)
+                captureAmount = payment.Amount;
+
+            else
+                captureAmount = new Money(request.Amount.Value,payment.Amount.Currency);
+
+
+            payment.EnsureCapturable(captureAmount);
+
+            var captureResult = await _paymentProcessor.CaptureAsync(payment,captureAmount,cancellationToken);
+
+            if (captureResult.Approved)
+                payment.Capture(captureAmount);
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
