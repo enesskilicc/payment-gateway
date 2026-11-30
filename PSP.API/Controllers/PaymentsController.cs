@@ -18,10 +18,10 @@ namespace PSP.API.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Create(CreatePaymentRequest request,CancellationToken cancellationToken)
+        public async Task<IActionResult> Create(CreatePaymentRequest request, CancellationToken cancellationToken)
         {
             var merchantId = User.GetMerchantId();
-            var response = await _paymentService.CreateAsync(merchantId,request,cancellationToken);
+            var response = await _paymentService.CreateAsync(merchantId, request, cancellationToken);
 
             return CreatedAtAction(nameof(GetById), new { Id = response.Id }, response);
         }
@@ -30,19 +30,19 @@ namespace PSP.API.Controllers
         public async Task<IActionResult> GetById(Guid id, CancellationToken cancellationToken)
         {
             var merchantId = User.GetMerchantId();
-            var response = await _paymentService.GetByIdAsync(id,merchantId,cancellationToken);
+            var response = await _paymentService.GetByIdAsync(id, merchantId, cancellationToken);
 
-            if(response is null)
+            if (response is null)
                 return NotFound();
 
             return Ok(response);
         }
 
         [HttpPost("{id:guid}/confirm")]
-        public async Task<IActionResult> Confirm(Guid id,CancellationToken cancellationToken)
+        public async Task<IActionResult> Confirm(Guid id, CancellationToken cancellationToken)
         {
             var merchantId = User.GetMerchantId();
-            var response = await _paymentService.ConfirmAsync(id,merchantId,cancellationToken);
+            var response = await _paymentService.ConfirmAsync(id, merchantId, cancellationToken);
 
             if (response is null)
                 return NotFound();
@@ -52,10 +52,22 @@ namespace PSP.API.Controllers
 
 
         [HttpPost("{id:guid}/capture")]
-        public async Task<IActionResult> Capture(Guid id,CapturePaymentRequest request, CancellationToken cancellationToken)
+        public async Task<IActionResult> Capture(Guid id, CapturePaymentRequest request, CancellationToken cancellationToken)
         {
             var merchantId = User.GetMerchantId();
             var response = await _paymentService.CaptureAsync(id, merchantId, request, cancellationToken);
+
+            if (response is null)
+                return NotFound();
+
+            return Ok(response);
+        }
+
+        [HttpPost("{id:guid}/void")]
+        public async Task<IActionResult> Void(Guid id, CancellationToken cancellationToken)
+        {
+            var merchantId = User.GetMerchantId();
+            var response = await _paymentService.VoidAsync(id, merchantId, cancellationToken);
 
             if (response is null)
                 return NotFound();

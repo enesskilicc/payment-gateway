@@ -54,9 +54,8 @@ namespace PSP.DOMAIN.Models
 
         public void Void()
         {
-            if (Status != PaymentStatus.Authorized)
-                throw new DomainConflictException(DomainErrorCodes.PaymentNotVoidable, "Bloke kaldırma işlemi için otorizasyon yapılmamış!");
-
+            EnsureVoidable();
+           
             Status = PaymentStatus.Voided;
         }
 
@@ -134,6 +133,13 @@ namespace PSP.DOMAIN.Models
 
             if (amount.IsGreaterThan(Amount))
                 throw new DomainValidationException(DomainErrorCodes.AmountExceedsAuthorized, "Tahsil tutarı bloke edilen tutardan büyük olamaz!");
+        }
+
+        public void EnsureVoidable()
+        {
+
+            if (Status != PaymentStatus.Authorized)
+                throw new DomainConflictException(DomainErrorCodes.PaymentNotVoidable, "Yalnızca otorize edilmiş ödeme iptal edilebilir!");
         }
     }
 }
