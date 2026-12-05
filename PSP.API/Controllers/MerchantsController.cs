@@ -1,5 +1,7 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using PSP.API.Authentication;
 using PSP.APPLICATION.Merchants;
 using PSP.APPLICATION.Payments;
 
@@ -31,6 +33,33 @@ namespace PSP.API.Controllers
             if (response is null)
                 return NotFound();
 
+            return Ok(response);
+        }
+
+        [HttpGet("me/details")]
+        [Authorize]
+        public async Task<IActionResult> GetDetails(CancellationToken cancellationToken)
+        {
+            var merchantId = User.GetMerchantId();
+            var response = await _merchantService.GetDetailsAsync(merchantId, cancellationToken);
+            
+            if(response is null)
+                return NotFound();
+            
+            return Ok(response);
+        }
+
+        [HttpPut("me/details")]
+        [Authorize]
+        public async Task<IActionResult> UpdateDetails(UpdateMerchantDetailsRequest request,CancellationToken cancellationToken)
+        {
+            var merchantId = User.GetMerchantId();
+            var response = await _merchantService.UpdateDetailsAsync(merchantId, request, cancellationToken);
+            
+            if(response is null)
+                return NotFound();
+            
+            
             return Ok(response);
         }
     }

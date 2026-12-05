@@ -8,14 +8,16 @@ namespace PSP.APPLICATION.Merchants
         private readonly IMerchantRepository _merchantRepository;
         private readonly IUnitOfWork _unitOfWork;
 
-        public MerchantService(IMerchantRepository merchantRepository, IUnitOfWork unitOfWork, IApiKeyRepository apiKeyRepository)
+        public MerchantService(IMerchantRepository merchantRepository, IUnitOfWork unitOfWork,
+            IApiKeyRepository apiKeyRepository)
         {
             _merchantRepository = merchantRepository;
             _unitOfWork = unitOfWork;
         }
 
 
-        public async Task<MerchantResponse> CreateAsync(CreateMerchantRequest createMerchantRequest, CancellationToken cancellationToken)
+        public async Task<MerchantResponse> CreateAsync(CreateMerchantRequest createMerchantRequest,
+            CancellationToken cancellationToken)
         {
             var merchant = new Merchant(createMerchantRequest.MerchantName);
 
@@ -23,7 +25,6 @@ namespace PSP.APPLICATION.Merchants
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             return MerchantResponse.FromDomain(merchant);
-
         }
 
 
@@ -34,6 +35,30 @@ namespace PSP.APPLICATION.Merchants
                 return null;
 
             return MerchantResponse.FromDomain(merchant);
+        }
+
+        public async Task<MerchantDetailsResponse?> GetDetailsAsync(Guid merchantId,
+            CancellationToken cancellationToken)
+        {
+            var merchant = await _merchantRepository.GetByIdWithDetailsAsync(merchantId, cancellationToken);
+            if (merchant?.Details is null)
+                return null;
+
+            return MerchantDetailsResponse.FromDomain(merchant.Details);
+        }
+
+        public async Task<MerchantDetailsResponse?> UpdateDetailsAsync(Guid merchantId,
+            UpdateMerchantDetailsRequest request, CancellationToken cancellationToken)
+        {
+            var merchant = await _merchantRepository.GetByIdWithDetailsAsync(merchantId, cancellationToken);
+            if (merchant is null)
+                return null;
+            
+            merchant.UpdateDetails(request.LegalName, request.Email, request.Phone, request.Mcc,
+                request.AddressLine, request.District, request.City, request.PostalCode, request.CountryCode);
+            
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+            return MerchantDetailsResponse.FromDomain(merchant.Details!);
         }
     }
 }
