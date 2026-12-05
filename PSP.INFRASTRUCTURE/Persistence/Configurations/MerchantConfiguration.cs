@@ -14,6 +14,7 @@ namespace PSP.INFRASTRUCTURE.Persistence.Configurations
             builder.ToTable("merchants");
             builder.HasKey(x => x.Id);
 
+            builder.HasOne(x => x.Details).WithOne().HasForeignKey<MerchantDetails>(x => x.MerchantId);
             builder.Property(x => x.Name)
                 .HasMaxLength(100)
                 .IsRequired();

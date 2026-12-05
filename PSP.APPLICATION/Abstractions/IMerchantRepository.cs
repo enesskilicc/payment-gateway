@@ -9,5 +9,7 @@ namespace PSP.APPLICATION.Abstractions
     {
         Task AddAsync(Merchant merchant, CancellationToken cancellationToken);
         Task<Merchant?> GetByIdAsync(Guid id , CancellationToken cancellationToken);
+
+        Task<Merchant?> GetByIdWithDetailsAsync(Guid id, CancellationToken ct);
     }
 }

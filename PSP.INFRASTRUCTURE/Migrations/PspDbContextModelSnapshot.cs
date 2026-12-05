@@ -150,6 +150,80 @@ namespace PSP.INFRASTRUCTURE.Migrations
                     b.ToTable("merchants", (string)null);
                 });
 
+            modelBuilder.Entity("PSP.DOMAIN.Models.MerchantDetails", b =>
+                {
+                    b.Property<Guid>("MerchantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("merchant_id");
+
+                    b.Property<string>("AddressLine")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("address_line");
+
+                    b.Property<string>("City")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("city");
+
+                    b.Property<string>("CountryCode")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)")
+                        .HasColumnName("country_code");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("District")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("district");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)")
+                        .HasColumnName("email");
+
+                    b.Property<string>("LegalName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("legal_name");
+
+                    b.Property<string>("Mcc")
+                        .IsRequired()
+                        .HasMaxLength(4)
+                        .HasColumnType("character varying(4)")
+                        .HasColumnName("mcc");
+
+                    b.Property<string>("Phone")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("phone");
+
+                    b.Property<string>("PostalCode")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("postal_code");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("MerchantId")
+                        .HasName("pk_merchant_details");
+
+                    b.ToTable("merchant_details", (string)null);
+                });
+
             modelBuilder.Entity("PSP.DOMAIN.Models.Payment", b =>
                 {
                     b.Property<Guid>("Id")
@@ -194,6 +268,16 @@ namespace PSP.INFRASTRUCTURE.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_api_keys_merchants_merchant_id");
+                });
+
+            modelBuilder.Entity("PSP.DOMAIN.Models.MerchantDetails", b =>
+                {
+                    b.HasOne("PSP.DOMAIN.Models.Merchant", null)
+                        .WithOne("Details")
+                        .HasForeignKey("PSP.DOMAIN.Models.MerchantDetails", "MerchantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_merchant_details_merchants_merchant_id");
                 });
 
             modelBuilder.Entity("PSP.DOMAIN.Models.Payment", b =>
@@ -288,6 +372,11 @@ namespace PSP.INFRASTRUCTURE.Migrations
 
                     b.Navigation("RefundedAmount")
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("PSP.DOMAIN.Models.Merchant", b =>
+                {
+                    b.Navigation("Details");
                 });
 #pragma warning restore 612, 618
         }

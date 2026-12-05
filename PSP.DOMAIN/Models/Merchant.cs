@@ -9,14 +9,15 @@ namespace PSP.DOMAIN.Models
         public string Name { get; private set; }
         public MerchantStatus Status { get; private set; }
         public DateTimeOffset CreatedAt { get; private set; }
+        public MerchantDetails? Details { get; private set; }
 
 
         public Merchant(string name)
         {
             if (string.IsNullOrWhiteSpace(name))
-                throw new DomainValidationException(DomainErrorCodes.InvalidMerchantName,"Merchant ismi geçersiz!");
+                throw new DomainValidationException(DomainErrorCodes.InvalidMerchantName, "Merchant ismi geçersiz!");
 
-            if(name.Length > 100)
+            if (name.Length > 100)
                 throw new DomainValidationException(DomainErrorCodes.InvalidMerchantName, "Merchant ismi çok uzun!");
 
             Id = Guid.NewGuid();
@@ -27,8 +28,9 @@ namespace PSP.DOMAIN.Models
 
         public void Suspend()
         {
-            if(Status != MerchantStatus.Active)
-                throw new DomainConflictException(DomainErrorCodes.MerchantNotActive,"Aktif olmayan merchant askıya alınamaz!");
+            if (Status != MerchantStatus.Active)
+                throw new DomainConflictException(DomainErrorCodes.MerchantNotActive,
+                    "Aktif olmayan merchant askıya alınamaz!");
 
             Status = MerchantStatus.Suspended;
         }
@@ -36,7 +38,8 @@ namespace PSP.DOMAIN.Models
         public void Activate()
         {
             if (Status != MerchantStatus.Suspended)
-                throw new DomainConflictException(DomainErrorCodes.MerchantNotSuspended,"Askıya alınmamış merchant aktif edilemez!");
+                throw new DomainConflictException(DomainErrorCodes.MerchantNotSuspended,
+                    "Askıya alınmamış merchant aktif edilemez!");
 
             Status = MerchantStatus.Active;
         }
@@ -44,7 +47,8 @@ namespace PSP.DOMAIN.Models
         public void Delete()
         {
             if (Status == MerchantStatus.Deleted)
-                throw new DomainConflictException(DomainErrorCodes.MerchantAlreadyDeleted,"Bu merchant zaten silinmiş!");
+                throw new DomainConflictException(DomainErrorCodes.MerchantAlreadyDeleted,
+                    "Bu merchant zaten silinmiş!");
 
             Status = MerchantStatus.Deleted;
         }
@@ -52,7 +56,21 @@ namespace PSP.DOMAIN.Models
         public void EnsureActive()
         {
             if (Status != MerchantStatus.Active)
-                throw new DomainConflictException(DomainErrorCodes.MerchantNotActive,"Merchant aktif değil!");
+                throw new DomainConflictException(DomainErrorCodes.MerchantNotActive, "Merchant aktif değil!");
+        }
+
+        public void UpdateDetails(string legalName, string email, string phone, string mcc,
+            string addressLine, string district, string city, string postalCode, string countryCode)
+        {
+            if (Status == MerchantStatus.Deleted)
+                throw new DomainConflictException(DomainErrorCodes.MerchantAlreadyDeleted, "Silinmiş merchant'ın bilgileri güncellenemez!");
+            if (Details is null)
+                Details = new MerchantDetails(Id, legalName, email, phone, mcc, addressLine, district, city,
+                    postalCode,
+                    countryCode);
+            else
+                Details.Update(legalName, email, phone, mcc, addressLine, district, city, postalCode,
+                    countryCode);
         }
     }
 }

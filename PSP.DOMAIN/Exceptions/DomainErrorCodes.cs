@@ -29,6 +29,17 @@ namespace PSP.DOMAIN.Exceptions
         public const string MerchantNotSuspended = "merchant_not_suspended";
         public const string MerchantAlreadyDeleted = "merchant_already_deleted";
         
+        // Merchant: Details
+        public const string InvalidMerchantLegalName = "invalid_merchant_legal_name";
+        public const string InvalidMerchantEmail = "invalid_merchant_email";
+        public const string InvalidMerchantPhone = "invalid_merchant_phone";
+        public const string InvalidMerchantMcc = "invalid_merchant_mcc";
+        public const string InvalidMerchantAddressLine = "invalid_merchant_address_line";
+        public const string InvalidMerchantDistrict = "invalid_merchant_district";
+        public const string InvalidMerchantCity = "invalid_merchant_city";
+        public const string InvalidMerchantPostalCode = "invalid_merchant_postal_code";
+        public const string InvalidMerchantCountryCode = "invalid_merchant_country_code";
+        
 
         // ApiKey
         public const string ApiKeyAlreadyRevoked = "api_key_already_revoked";

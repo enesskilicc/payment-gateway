@@ -26,5 +26,10 @@ namespace PSP.INFRASTRUCTURE.Persistence.Repositories
         {
             return _context.Merchants.FirstOrDefaultAsync(x=>x.Id == id,cancellationToken);
         }
+
+        public Task<Merchant?> GetByIdWithDetailsAsync(Guid id, CancellationToken ct)
+        {
+            return _context.Merchants.Include(x=>x.Details).FirstOrDefaultAsync(x=>x.Id == id,ct);
+        }
     }
 }
