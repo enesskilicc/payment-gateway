@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PSP.API.Authentication;
+using PSP.API.Idempotency;
 using PSP.APPLICATION.Payments;
 
 namespace PSP.API.Controllers
@@ -18,6 +19,7 @@ namespace PSP.API.Controllers
         }
 
         [HttpPost]
+        [Idempotent]
         public async Task<IActionResult> Create(CreatePaymentRequest request, CancellationToken cancellationToken)
         {
             var merchantId = User.GetMerchantId();
@@ -39,6 +41,7 @@ namespace PSP.API.Controllers
         }
 
         [HttpPost("{id:guid}/confirm")]
+        [Idempotent]
         public async Task<IActionResult> Confirm(Guid id, CancellationToken cancellationToken)
         {
             var merchantId = User.GetMerchantId();
@@ -52,6 +55,7 @@ namespace PSP.API.Controllers
 
 
         [HttpPost("{id:guid}/capture")]
+        [Idempotent]
         public async Task<IActionResult> Capture(Guid id, CapturePaymentRequest request, CancellationToken cancellationToken)
         {
             var merchantId = User.GetMerchantId();
@@ -64,6 +68,7 @@ namespace PSP.API.Controllers
         }
 
         [HttpPost("{id:guid}/void")]
+        [Idempotent]
         public async Task<IActionResult> Void(Guid id, CancellationToken cancellationToken)
         {
             var merchantId = User.GetMerchantId();
@@ -76,6 +81,7 @@ namespace PSP.API.Controllers
         }
 
         [HttpPost("{id:guid}/refund")]
+        [Idempotent]
         public async Task<IActionResult> Refund(Guid id, CreateRefundRequest request, CancellationToken cancellationToken)
         {
             var merchantId = User.GetMerchantId();

@@ -15,4 +15,7 @@
   <Folder Name="/TEST/DOMAIN/">
     <Project Path="PSP.DOMAIN.TEST/PSP.DOMAIN.TEST.csproj" Id="93234267-2f7c-41a2-a775-34985169525d" />
   </Folder>
+  <Folder Name="/WEB/">
+    <Project Path="PSP.WEB/PSP.WEB/PSP.WEB.csproj" Id="5f19bedd-6061-4a10-999b-b890a21b1b80" />
+  </Folder>
 </Solution>

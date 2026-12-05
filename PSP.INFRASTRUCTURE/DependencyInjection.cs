@@ -26,6 +26,8 @@ namespace PSP.INFRASTRUCTURE
 
             services.AddScoped<IPaymentProcessor, FakePaymentProcessor>();
 
+            services.AddScoped<IIdempotencyRepository,IdempotencyRepository>();
+
             return services;
         }
     }
