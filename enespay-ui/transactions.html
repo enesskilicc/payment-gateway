@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>İşlemler · kese</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<div class="app">
+  <nav class="sidebar" aria-label="Ana menü">
+    <div class="brand">
+      <div class="brand-mark"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12c3-6 13-6 16 0"/><path d="M4 12c3 6 13 6 16 0"/></svg></div>
+      <span class="brand-name">kese</span>
+      <span class="env-badge">Test</span>
+    </div>
+    <div class="nav-group">
+      <span class="nav-label">Menü</span>
+      <a class="nav-link" href="dashboard.html"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>Genel Bakış</a>
+      <a class="nav-link" href="transactions.html" aria-current="page"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h13l-3-3"/><path d="M17 17H4l3 3"/></svg>İşlemler</a>
+      <a class="nav-link" href="#"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>İadeler</a>
+      <a class="nav-link" href="#"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M7 15h3"/></svg>Hakedişler</a>
+      <a class="nav-link" href="#"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V8l9-5 9 5v13"/><path d="M9 21v-7h6v7"/></svg>Üye İşyerleri</a>
+      <a class="nav-link" href="#"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>Ödeme Linkleri</a>
+    </div>
+    <div class="nav-group">
+      <span class="nav-label">Geliştirici</span>
+      <a class="nav-link" href="#"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9"/><path d="M17 6l3 3"/></svg>API Anahtarları</a>
+      <a class="nav-link" href="#"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>Webhook'lar</a>
+      <a class="nav-link" href="#"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 12h10"/><path d="M4 18h13"/></svg>İstek Kayıtları</a>
+    </div>
+    <div class="user-box">
+      <div class="avatar">AY</div>
+      <div><span class="name">[Adın Soyadın]</span><span class="role">Yönetici</span></div>
+    </div>
+  </nav>
+
+  <main class="content">
+    <header class="page-header">
+      <div class="page-title">
+        <h1>İşlemler</h1>
+        <p>Tüm ödeme denemeleri, iadeler ve iptaller</p>
+      </div>
+      <button type="button" class="btn">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 21h16"/></svg>
+        Dışa Aktar (CSV)
+      </button>
+    </header>
+
+    <section class="card card-flush">
+      <div class="table-toolbar">
+        <div class="segmented" role="group" aria-label="Durum filtresi" data-filter-group>
+          <button type="button" data-filter="all" aria-pressed="true">Tümü <span class="count">3.602</span></button>
+          <button type="button" data-filter="ok" aria-pressed="false">Başarılı <span class="count">3.418</span></button>
+          <button type="button" data-filter="fail" aria-pressed="false">Başarısız <span class="count">157</span></button>
+          <button type="button" data-filter="pend" aria-pressed="false">Beklemede <span class="count">12</span></button>
+          <button type="button" data-filter="ref" aria-pressed="false">İade <span class="count">27</span></button>
+        </div>
+        <label class="search">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <span class="sr-only">İşlem ara</span>
+        <input type="search" placeholder="Ödeme ID, e-posta, kart son 4…">
+      </label>
+        <button type="button" class="btn">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+          Filtreler
+        </button>
+      </div>
+      <div class="table-wrap">
+        <table class="table" style="min-width:900px">
+          <thead>
+            <tr><th>Ödeme ID</th><th>Müşteri</th><th>Yöntem</th><th>Taksit</th><th>Tarih</th><th>Durum</th><th>Tutar</th></tr>
+          </thead>
+          <tbody>
+            <tr data-status="ok">
+              <td><a class="id" href="transaction-detail.html">pay_8F2K91</a></td>
+              <td class="cust"><strong>Elif Kaya</strong><small>elif.kaya@ornek.com</small></td>
+              <td>Visa •••• 4242</td>
+              <td>Tek çekim</td>
+              <td>30 Kas, 21:14</td>
+              <td><span class="badge success">Başarılı</span></td>
+              <td class="amount">₺1.249,90</td>
+            </tr>
+            <tr data-status="fail">
+              <td><a class="id" href="transaction-detail.html">pay_8F2K7Q</a></td>
+              <td class="cust"><strong>Mert Demir</strong><small>mert@ornek.com</small></td>
+              <td>Mastercard •••• 5100</td>
+              <td>Tek çekim</td>
+              <td>30 Kas, 20:52</td>
+              <td><span class="badge danger">Başarısız</span></td>
+              <td class="amount">₺389,00</td>
+            </tr>
+            <tr data-status="pend">
+              <td><a class="id" href="transaction-detail.html">pay_8F2K5Z</a></td>
+              <td class="cust"><strong>Zeynep Arslan</strong><small>zeynep.a@ornek.com</small></td>
+              <td>Troy •••• 9792</td>
+              <td>6 taksit</td>
+              <td>30 Kas, 20:31</td>
+              <td><span class="badge warning">Beklemede</span></td>
+              <td class="amount">₺4.560,00</td>
+            </tr>
+            <tr data-status="ref">
+              <td><a class="id" href="transaction-detail.html">pay_8F2K3B</a></td>
+              <td class="cust"><strong>Can Yıldız</strong><small>can.yildiz@ornek.com</small></td>
+              <td>Visa •••• 1881</td>
+              <td>Tek çekim</td>
+              <td>30 Kas, 19:47</td>
+              <td><span class="badge refund">İade</span></td>
+              <td class="amount">₺720,50</td>
+            </tr>
+            <tr data-status="ok">
+              <td><a class="id" href="transaction-detail.html">pay_8F2K1A</a></td>
+              <td class="cust"><strong>Ayşe Şahin</strong><small>ayse@ornek.com</small></td>
+              <td>Mastercard •••• 4444</td>
+              <td>3 taksit</td>
+              <td>30 Kas, 19:05</td>
+              <td><span class="badge success">Başarılı</span></td>
+              <td class="amount">₺2.199,00</td>
+            </tr>
+            <tr data-status="ok">
+              <td><a class="id" href="transaction-detail.html">pay_8F2JZ8</a></td>
+              <td class="cust"><strong>Burak Öztürk</strong><small>burak.o@ornek.com</small></td>
+              <td>Visa •••• 0077</td>
+              <td>Tek çekim</td>
+              <td>30 Kas, 18:40</td>
+              <td><span class="badge success">Başarılı</span></td>
+              <td class="amount">₺159,99</td>
+            </tr>
+            <tr data-status="fail">
+              <td><a class="id" href="transaction-detail.html">pay_8F2JX4</a></td>
+              <td class="cust"><strong>Selin Aydın</strong><small>selin@ornek.com</small></td>
+              <td>Troy •••• 3310</td>
+              <td>Tek çekim</td>
+              <td>30 Kas, 18:12</td>
+              <td><span class="badge danger">Başarısız</span></td>
+              <td class="amount">₺899,00</td>
+            </tr>
+            <tr data-status="ok">
+              <td><a class="id" href="transaction-detail.html">pay_8F2JV1</a></td>
+              <td class="cust"><strong>Emre Koç</strong><small>emre.koc@ornek.com</small></td>
+              <td>Havale / EFT</td>
+              <td>—</td>
+              <td>30 Kas, 17:55</td>
+              <td><span class="badge success">Başarılı</span></td>
+              <td class="amount">₺12.500,00</td>
+            </tr>
+            <tr data-status="ok">
+              <td><a class="id" href="transaction-detail.html">pay_8F2JT6</a></td>
+              <td class="cust"><strong>Deniz Çelik</strong><small>deniz@ornek.com</small></td>
+              <td>Mastercard •••• 2828</td>
+              <td>9 taksit</td>
+              <td>30 Kas, 17:20</td>
+              <td><span class="badge success">Başarılı</span></td>
+              <td class="amount">₺8.749,00</td>
+            </tr>
+            <tr data-status="pend">
+              <td><a class="id" href="transaction-detail.html">pay_8F2JR2</a></td>
+              <td class="cust"><strong>Gizem Polat</strong><small>gizem.p@ornek.com</small></td>
+              <td>Visa •••• 6161</td>
+              <td>Tek çekim</td>
+              <td>30 Kas, 16:58</td>
+              <td><span class="badge warning">Beklemede</span></td>
+              <td class="amount">₺449,50</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <span><span id="shown-count">10</span> işlem gösteriliyor · toplam 3.602</span>
+        <button type="button" class="btn btn-icon" aria-label="Önceki sayfa"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <strong>1 / 361</strong>
+        <button type="button" class="btn btn-icon" aria-label="Sonraki sayfa"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg></button>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="assets/app.js"></script>
+</body>
+</html>
