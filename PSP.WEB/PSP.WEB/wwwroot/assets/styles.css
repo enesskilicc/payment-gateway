@@ -396,13 +396,18 @@ button:active, a:active { transform: scale(.97); }
 .alert svg { flex-shrink: 0; margin-top: 1px; }
 .alert.info { background: var(--accent-soft); color: var(--accent-hover); }
 .alert.warn { background: var(--warning-bg); color: var(--warning); }
+.alert.success { background: var(--success-bg); color: var(--success); }
+.alert.danger { background: var(--danger-bg); color: var(--danger); }
 
 .key-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding-top: 16px; border-top: 1px solid var(--row-line); }
 .key-row:first-of-type { border-top: 0; padding-top: 0; }
 .key-meta { flex: 1 1 220px; display: flex; flex-direction: column; gap: 2px; }
 .key-meta strong { font-size: 14px; font-weight: 600; }
 .key-meta small { font-size: 12px; color: var(--muted); }
-.key-field { flex: 2 1 360px; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 14px; border-radius: var(--radius); background: var(--surface-2); border: 1px solid var(--border); }
+.key-field { min-width: 0; display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 14px; border-radius: var(--radius); background: var(--surface-2); border: 1px solid var(--border); }
+/* "flex: 2 1 360px" genişlik içindir; sadece yatay .key-row içinde geçerli olsun.
+   Dikey kapsayıcılarda (.new-key, .field) aynı değer yüksekliğe uygulanıp kutuyu 360px uzatıyordu. */
+.key-row .key-field { flex: 2 1 360px; }
 .key-value { flex: 1; min-width: 0; font-family: var(--mono); font-size: 13px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .key-actions { display: flex; gap: 6px; flex-shrink: 0; }
 .key-actions .btn { background: var(--surface); }
@@ -429,9 +434,9 @@ tr.is-revoked td[data-status-cell] { opacity: 1; }
 .new-key-head { display: flex; align-items: center; gap: 12px; }
 /* Tek seferlik gösterilen tam anahtar kesilmeden, satır kırılarak görünsün */
 .key-value.is-full { white-space: normal; word-break: break-all; line-height: 1.5; }
-/* .key-field yatay .key-row içinde "flex: 2 1 360px" (genişlik) için yazıldı; dikey .new-key içinde
-   aynı değer yüksekliğe uygulanıp kutuyu 360px uzatıyordu */
-.new-key .key-field { flex: none; }
+/* Dokümantasyon tabloları (entegrasyon sayfası): metin sarılsın, son sütun sola hizalı, yatay kaydırma olmasın */
+.table-doc { min-width: 0; }
+.table-doc th:last-child, .table-doc td:last-child { text-align: left; }
 .empty-state { padding: 0 22px 24px; display: flex; flex-direction: column; gap: 4px; }
 
 /* ---------- Onay penceresi (<dialog>) ---------- */
@@ -450,3 +455,54 @@ tr.is-revoked td[data-status-cell] { opacity: 1; }
 .tips { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; font-size: 13px; color: var(--text-2); line-height: 1.5; }
 .tips li { display: flex; align-items: flex-start; gap: 12px; }
 .tips svg { flex-shrink: 0; width: 18px; height: 18px; color: var(--accent); margin-top: 1px; }
+
+/* ---------- API Entegrasyonu ---------- */
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.step { display: flex; align-items: flex-start; gap: 12px; padding: 14px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--row-line); transition: background-color .3s ease, border-color .3s ease; }
+.step > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.step strong { font-size: 14px; font-weight: 600; }
+.step small { font-size: 12px; color: var(--muted); }
+.step-mark { width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; background: var(--surface); border: 1px solid var(--border); color: var(--muted); transition: all .3s ease; }
+.step.done .step-mark { background: var(--success-bg); border-color: transparent; color: var(--success); }
+.step.current { background: var(--accent-soft); border-color: var(--accent-soft-2); }
+.step.current .step-mark { background: var(--accent); border-color: transparent; color: #FFFFFF; box-shadow: 0 0 0 4px rgba(100, 21, 217, .15); }
+
+.method-grid { border: 0; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.method-card { position: relative; display: flex; align-items: flex-start; gap: 12px; padding: 16px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; transition: border-color .2s ease, background-color .2s ease, box-shadow .2s ease; }
+.method-card:hover { border-color: var(--accent-soft-2); }
+.method-card input { position: absolute; opacity: 0; pointer-events: none; }
+.method-radio { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #CDCADF; flex-shrink: 0; margin-top: 2px; transition: border .2s ease; }
+.method-card:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 6px 18px rgba(100, 21, 217, .08); }
+/* Henüz desteklenmeyen yöntemler ("Yakında") seçilemez görünsün */
+.method-card:has(input:disabled) { opacity: .6; cursor: not-allowed; }
+.method-card:has(input:disabled):hover { border-color: var(--border); }
+.method-card:has(input:checked) .method-radio { border: 5px solid var(--accent); background: #FFFFFF; }
+.method-card:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.method-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.method-body strong { font-size: 15px; font-weight: 600; }
+.method-body small { font-size: 13px; color: var(--text-2); line-height: 1.5; }
+.method-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+
+[data-method-show][hidden], [data-code][hidden] { display: none !important; }
+.flow { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.flow li { position: relative; flex: 1 1 150px; display: flex; flex-direction: column; gap: 4px; padding: 14px 14px 14px 16px; border-radius: 14px; background: var(--bg); animation: kIn .4s var(--ease) both; }
+.flow li:nth-child(2) { animation-delay: .05s; }
+.flow li:nth-child(3) { animation-delay: .1s; }
+.flow li:nth-child(4) { animation-delay: .15s; }
+.flow li:nth-child(5) { animation-delay: .2s; }
+.flow-num { width: 22px; height: 22px; border-radius: 50%; background: var(--surface); color: var(--accent-hover); font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-bottom: 4px; }
+.flow strong { font-size: 13px; font-weight: 600; }
+.flow small { font-size: 12px; color: var(--muted); font-family: var(--mono); overflow-wrap: anywhere; }
+
+.endpoint { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
+.http-verb { font-size: 11px; font-weight: 700; letter-spacing: .4px; padding: 3px 7px; border-radius: 6px; background: var(--success-bg); color: var(--success); }
+.code-wrap { position: relative; }
+.code-wrap .code { padding-top: 18px; padding-right: 110px; min-height: 120px; animation: kFade .25s ease both; }
+.code-copy { position: absolute; top: 10px; right: 10px; background: var(--surface); z-index: 1; }
+.code-response { color: #1E6B48; }
+
+.inline-result { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 10px 12px; border-radius: 10px; animation: kPop .3s var(--ease) both; }
+.inline-result[hidden] { display: none; }
+.inline-result.ok { background: var(--success-bg); color: var(--success); }
+.inline-result.wait { background: var(--bg); color: var(--text-2); }
+.doc-icon.sdk { font-size: 11px; font-weight: 700; color: var(--accent-hover); background: var(--accent-soft); border-color: transparent; }

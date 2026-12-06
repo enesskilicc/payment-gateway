@@ -11,12 +11,13 @@ public class MerchantController : Controller
 
     public MerchantController(PspApiClient apiClient)
     {
-         _apiClient = apiClient;
+        _apiClient = apiClient;
     }
+
     public async Task<IActionResult> MerchantInfo(CancellationToken cancellationToken)
     {
         var details = await _apiClient.GetMyDetailsAsync(cancellationToken);
-        
+
         return View(details);
     }
 
@@ -37,5 +38,25 @@ public class MerchantController : Controller
         return RedirectToAction(nameof(ApiKeys));
     }
 
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> RevokeApiKey(Guid keyId, CancellationToken cancellationToken)
+    {
+        var revoked = await _apiClient.RevokeApiKeyAsync(keyId, cancellationToken);
+
+        if (revoked)
+            TempData["SuccessMessage"] = "Anahtar iptal edildi. Bu anahtarla yapılan istekler artık 401 alacak.";
+        else
+            TempData["ErrorMessage"] = "Anahtar iptal edilemedi. Daha önce iptal edilmiş ya da bulunamıyor olabilir.";
+
+        return RedirectToAction(nameof(ApiKeys));
+
+    }
+
     #endregion
+
+    public IActionResult APiIntegration()
+    {
+        return View();
+    }
 }

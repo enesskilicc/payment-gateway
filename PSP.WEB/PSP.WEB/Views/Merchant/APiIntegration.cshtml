@@ -1,0 +1,318 @@
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+@{
+  ViewData["Title"] = "API Entegrasyonu";
+
+  // Merchant'ların göreceği adres. Production'da panelin API'ye eriştiği iç adresten farklı olabilir:
+  // varsa PspApi:PublicBaseUrl kullanılır, yoksa PspApi:BaseUrl.
+  var apiBaseUrl = Configuration["PspApi:PublicBaseUrl"] ?? Configuration["PspApi:BaseUrl"] ?? "";
+  var paymentsUrl = apiBaseUrl + "payments";
+  var apiDocsUrl = Uri.TryCreate(apiBaseUrl, UriKind.Absolute, out var apiUri) ? new Uri(apiUri, "/swagger").ToString() : "#";
+}
+
+<header class="page-header">
+  <div class="page-title">
+    <h1>API Entegrasyonu</h1>
+    <p>Ödeme almaya başlamak için ihtiyacın olan her şey</p>
+  </div>
+  <a class="btn" href="@apiDocsUrl" target="_blank" rel="noopener">
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>
+    API Dokümantasyonu
+  </a>
+  <a class="btn btn-primary" asp-action="ApiKeys">
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9"/><path d="M17 6l3 3"/></svg>
+    API Anahtarları
+  </a>
+</header>
+
+<section class="card">
+  <div>
+    <h2 class="card-title">Başlarken</h2>
+    <span class="card-sub">Test ortamında ilk ödemeni almak için izlemen gereken adımlar.</span>
+  </div>
+  <ol class="steps">
+    <li class="step todo"><span class="step-mark">1</span><div><strong>API anahtarı oluştur</strong><small><a asp-action="ApiKeys">API Anahtarları</a></small></div></li>
+    <li class="step todo"><span class="step-mark">2</span><div><strong>Ödeme oluştur</strong><small class="mono">POST /payments</small></div></li>
+    <li class="step todo"><span class="step-mark">3</span><div><strong>Onay (provizyon) al</strong><small class="mono">POST /payments/{id}/confirm</small></div></li>
+    <li class="step todo"><span class="step-mark">4</span><div><strong>Tahsil et</strong><small class="mono">POST /payments/{id}/capture</small></div></li>
+    <li class="step todo"><span class="step-mark">5</span><div><strong>Canlıya geç</strong><small>Yakında</small></div></li>
+  </ol>
+</section>
+
+<section class="card">
+  <div>
+    <h2 class="card-title">Entegrasyon Yöntemi</h2>
+    <span class="card-sub">Şu an sunucudan sunucuya doğrudan API entegrasyonu destekleniyor.</span>
+  </div>
+  <fieldset class="method-grid">
+    <legend class="sr-only">Entegrasyon yöntemi</legend>
+    <label class="method-card">
+      <input type="radio" name="method" value="api" checked>
+      <span class="method-radio" aria-hidden="true"></span>
+      <span class="method-body">
+        <strong>Doğrudan API</strong>
+        <small>Ödemeyi kendi sunucundan oluşturur, onaylar ve tahsil edersin. Gizli anahtar yalnızca sunucunda durur.</small>
+        <span class="method-tags"><span class="badge plain success">Şu an desteklenen</span></span>
+      </span>
+    </label>
+    <label class="method-card">
+      <input type="radio" name="method" value="checkout" disabled>
+      <span class="method-radio" aria-hidden="true"></span>
+      <span class="method-body">
+        <strong>Hazır Ödeme Formu</strong>
+        <small>Kart bilgisi senin sunucuna hiç uğramaz; müşteri hazır ödeme sayfasında öder.</small>
+        <span class="method-tags"><span class="badge plain neutral">Yakında</span></span>
+      </span>
+    </label>
+    <label class="method-card">
+      <input type="radio" name="method" value="link" disabled>
+      <span class="method-radio" aria-hidden="true"></span>
+      <span class="method-body">
+        <strong>Ödeme Linki</strong>
+        <small>Kod yazmadan link üret, müşteriye gönder.</small>
+        <span class="method-tags"><span class="badge plain neutral">Yakında</span></span>
+      </span>
+    </label>
+  </fieldset>
+  <ol class="flow">
+    <li><span class="flow-num">1</span><strong>Ödeme oluştur</strong><small>POST /payments</small></li>
+    <li><span class="flow-num">2</span><strong>Onay al</strong><small>POST /payments/{id}/confirm</small></li>
+    <li><span class="flow-num">3</span><strong>Tahsil et</strong><small>POST /payments/{id}/capture</small></li>
+    <li><span class="flow-num">4</span><strong>Gerekirse iptal</strong><small>POST /payments/{id}/void</small></li>
+    <li><span class="flow-num">5</span><strong>Gerekirse iade</strong><small>POST /payments/{id}/refund</small></li>
+  </ol>
+</section>
+
+<div class="row-2">
+  <div class="main-col">
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Örnek İstek</h2>
+          <div style="margin-top:6px">
+            <span class="endpoint"><span class="http-verb">POST</span><span class="mono">/payments</span></span>
+          </div>
+        </div>
+        <div class="segmented" role="group" aria-label="Programlama dili" data-lang-group>
+          <button type="button" data-lang="curl" aria-pressed="true">cURL</button>
+          <button type="button" data-lang="node" aria-pressed="false">Node.js</button>
+          <button type="button" data-lang="php" aria-pressed="false">PHP</button>
+          <button type="button" data-lang="csharp" aria-pressed="false">C#</button>
+          <button type="button" data-lang="python" aria-pressed="false">Python</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <button type="button" class="btn btn-sm code-copy" data-copy-code><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Kopyala</button>
+<pre class="code" data-code data-lang="curl">curl -X POST @paymentsUrl \
+  -H "Authorization: Bearer $ENESPAY_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: siparis-1042-odeme" \
+  -d '{
+    "amount": 124990,
+    "currency": "TRY",
+    "merchantOrderId": "SIPARIS-1042"
+  }'</pre>
+<pre class="code" data-code data-lang="node" hidden>const res = await fetch("@paymentsUrl", {
+  method: "POST",
+  headers: {
+    "Authorization": `Bearer ${process.env.ENESPAY_SECRET_KEY}`,
+    "Content-Type": "application/json",
+    "Idempotency-Key": "siparis-1042-odeme",
+  },
+  body: JSON.stringify({
+    amount: 124990,
+    currency: "TRY",
+    merchantOrderId: "SIPARIS-1042",
+  }),
+});
+
+const payment = await res.json();</pre>
+<pre class="code" data-code data-lang="php" hidden>$ch = curl_init("@paymentsUrl");
+curl_setopt_array($ch, [
+    CURLOPT_POST =&gt; true,
+    CURLOPT_RETURNTRANSFER =&gt; true,
+    CURLOPT_HTTPHEADER =&gt; [
+        "Authorization: Bearer " . getenv("ENESPAY_SECRET_KEY"),
+        "Content-Type: application/json",
+        "Idempotency-Key: siparis-1042-odeme",
+    ],
+    CURLOPT_POSTFIELDS =&gt; json_encode([
+        "amount" =&gt; 124990,
+        "currency" =&gt; "TRY",
+        "merchantOrderId" =&gt; "SIPARIS-1042",
+    ]),
+]);
+
+$payment = json_decode(curl_exec($ch), true);</pre>
+<pre class="code" data-code data-lang="csharp" hidden>// Gerçek uygulamada HttpClient'ı IHttpClientFactory ile al
+using var http = new HttpClient();
+http.DefaultRequestHeaders.Authorization =
+    new("Bearer", Environment.GetEnvironmentVariable("ENESPAY_SECRET_KEY"));
+http.DefaultRequestHeaders.Add("Idempotency-Key", "siparis-1042-odeme");
+
+var res = await http.PostAsJsonAsync("@paymentsUrl", new
+{
+    amount = 124990,
+    currency = "TRY",
+    merchantOrderId = "SIPARIS-1042"
+});
+
+var payment = await res.Content.ReadFromJsonAsync&lt;JsonElement&gt;();</pre>
+<pre class="code" data-code data-lang="python" hidden>import os, requests
+
+res = requests.post(
+    "@paymentsUrl",
+    headers={
+        "Authorization": f"Bearer {os.environ['ENESPAY_SECRET_KEY']}",
+        "Idempotency-Key": "siparis-1042-odeme",
+    },
+    json={
+        "amount": 124990,
+        "currency": "TRY",
+        "merchantOrderId": "SIPARIS-1042",
+    },
+)
+
+payment = res.json()</pre>
+      </div>
+      <span class="card-sub" style="font-size:13px;font-weight:600;color:var(--text)">Örnek yanıt · 201 Created</span>
+<pre class="code code-response">{
+  "id": "3f9c2e1a-7b4d-4c8e-9a51-2d6f0b8e4c17",
+  "amount": 124990,
+  "capturedAmount": 0,
+  "refundedAmount": 0,
+  "currency": "TRY",
+  "status": "Pending",
+  "merchantOrderId": "SIPARIS-1042",
+  "createdAt": "2026-12-06T13:02:11.512+00:00"
+}</pre>
+    </section>
+
+    <section class="card card-flush">
+      <div class="card-head" style="padding:20px 22px">
+        <div>
+          <h2 class="card-title">Ödeme Durumları</h2>
+          <span class="card-sub">Yanıttaki <span class="mono">status</span> alanı ve her durumda yapabileceklerin.</span>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="table table-doc">
+          <thead>
+            <tr><th>Durum</th><th>Anlamı</th><th>Sonraki adım</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><span class="badge neutral">Pending</span></td><td>Ödeme oluşturuldu, henüz bankaya gitmedi.</td><td class="mono">confirm</td></tr>
+            <tr><td><span class="badge warning">Authorized</span></td><td>Banka provizyon verdi; tutar müşterinin kartında bloke.</td><td class="mono">capture · void</td></tr>
+            <tr><td><span class="badge danger">Failed</span></td><td>Banka ödemeyi reddetti.</td><td>Aynı sipariş numarasıyla yeni ödeme</td></tr>
+            <tr><td><span class="badge success">Captured</span></td><td>Tutar tahsil edildi (tamamı ya da bir kısmı).</td><td class="mono">refund</td></tr>
+            <tr><td><span class="badge refund">PartiallyRefunded</span></td><td>Tahsil edilen tutarın bir kısmı iade edildi.</td><td class="mono">refund</td></tr>
+            <tr><td><span class="badge refund">Refunded</span></td><td>Tahsil edilen tutarın tamamı iade edildi.</td><td>—</td></tr>
+            <tr><td><span class="badge neutral">Voided</span></td><td>Tahsil edilmeden iptal edildi; bloke kalktı.</td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card card-flush">
+      <div class="card-head" style="padding:20px 22px">
+        <div>
+          <h2 class="card-title">Hata Kodları</h2>
+          <span class="card-sub">Hatalar <span class="mono">application/problem+json</span> formatında gelir; karar vermek için <span class="mono">code</span> alanına bak.</span>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="table table-doc">
+          <thead>
+            <tr><th>HTTP</th><th>code</th><th>Ne yapmalı</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="mono">400</td><td class="mono">invalid_request</td><td>Zorunlu alanları ve JSON biçimini kontrol et.</td></tr>
+            <tr><td class="mono">400</td><td class="mono">invalid_amount</td><td>Tutar pozitif ve kuruş cinsinden tam sayı olmalı.</td></tr>
+            <tr><td class="mono">400</td><td class="mono">invalid_merchant_order_id</td><td>En fazla 50 karakter; harf, rakam ve <span class="mono">- _ . / #</span></td></tr>
+            <tr><td class="mono">401</td><td class="mono">invalid_api_key</td><td>Anahtar eksik, hatalı ya da iptal edilmiş.</td></tr>
+            <tr><td class="mono">404</td><td>—</td><td>Ödeme bulunamadı (ya da başka bir üye işyerine ait).</td></tr>
+            <tr><td class="mono">409</td><td class="mono">payment_not_capturable</td><td>İşlem ödemenin mevcut durumuna uymuyor; önce durumu sorgula.</td></tr>
+            <tr><td class="mono">409</td><td class="mono">idempotency_request_in_progress</td><td>Aynı anahtarlı istek hâlâ işleniyor; biraz bekleyip aynı anahtarla tekrar dene.</td></tr>
+            <tr><td class="mono">422</td><td class="mono">idempotency_key_reused</td><td>Aynı <span class="mono">Idempotency-Key</span> farklı içerikle kullanıldı; her ödeme için yeni anahtar üret.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div class="side-col">
+    <section class="card">
+      <h2 class="card-title">Ortam Bilgileri</h2>
+      <div class="field" style="flex:none">
+        <span>Base URL · Test</span>
+        <div class="key-field">
+          <code class="key-value">@apiBaseUrl</code>
+          <div class="key-actions"><button type="button" class="btn btn-icon btn-sm" data-copy="@apiBaseUrl" aria-label="Base URL'i kopyala"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div>
+        </div>
+      </div>
+      <dl class="kv-list">
+        <div><dt>Canlı ortam</dt><dd><span class="badge plain neutral">Yakında</span></dd></div>
+        <div><dt>Kimlik doğrulama</dt><dd>Bearer · gizli anahtar</dd></div>
+        <div><dt>İçerik tipi</dt><dd class="mono">application/json</dd></div>
+        <div><dt>Tutar</dt><dd>Kuruş · <span class="mono">124990</span> = ₺1.249,90</dd></div>
+        <div><dt>Zaman</dt><dd>UTC · ISO 8601</dd></div>
+      </dl>
+      <a asp-action="ApiKeys" style="font-size:14px;font-weight:600;padding:6px 0">API anahtarlarını yönet →</a>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Güvenli Tekrar Deneme</h2>
+      <span class="card-sub">Ağ hatasında aynı ödemeyi iki kez çekmeden tekrar dene.</span>
+      <ul class="tips">
+        <li>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/></svg>
+          <span>POST isteklerinde <span class="mono">Idempotency-Key</span> başlığı gönder (her işlem için benzersiz).</span>
+        </li>
+        <li>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>
+          <span>Aynı anahtarla tekrar gelen istek işlemi yinelemez; ilk yanıtı aynen döner ve <span class="mono">Idempotent-Replayed: true</span> başlığını ekler.</span>
+        </li>
+        <li>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span>Anahtar 24 saat geçerlidir.</span>
+        </li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Webhook'lar</h2>
+      <span class="card-sub">Ödeme sonuçlarını sunucuna anında bildireceğiz.</span>
+      <span class="badge plain neutral" style="align-self:flex-start">Yakında</span>
+      <span class="card-sub">O zamana kadar ödemenin güncel durumunu <span class="mono">GET /payments/{id}</span> ile sorgulayabilirsin.</span>
+    </section>
+  </div>
+</div>
+
+@section Scripts {
+  <script>
+    (function () {
+      // Dil seçimi: seçilen dilin örneğini göster
+      var langGroup = document.querySelector('[data-lang-group]');
+      if (langGroup) {
+        langGroup.addEventListener('click', function (e) {
+          var btn = e.target.closest('button[data-lang]');
+          if (!btn) return;
+          var lang = btn.getAttribute('data-lang');
+          langGroup.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+          document.querySelectorAll('pre[data-code]').forEach(function (pre) { pre.hidden = pre.getAttribute('data-lang') !== lang; });
+        });
+      }
+
+      // Görünen kod örneğini kopyala
+      document.querySelectorAll('[data-copy-code]').forEach(function (btn) {
+        var label = btn.innerHTML;
+        btn.addEventListener('click', function () {
+          var pre = btn.parentElement.querySelector('pre[data-code]:not([hidden])');
+          if (pre && navigator.clipboard) navigator.clipboard.writeText(pre.textContent);
+          btn.textContent = 'Kopyalandı ✓';
+          btn.style.color = 'var(--success)';
+          setTimeout(function () { btn.innerHTML = label; btn.style.color = ''; }, 1400);
+        });
+      });
+    })();
+  </script>
+}

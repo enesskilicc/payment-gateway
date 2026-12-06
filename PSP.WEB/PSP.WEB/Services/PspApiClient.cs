@@ -47,4 +47,14 @@ public sealed class PspApiClient
 
         return await response.Content.ReadFromJsonAsync<CreatedApiKeyDto>(cancellationToken) ?? throw new InvalidOperationException("API anahtarı oluşturma cevabı boş döndü.");;
     }
+
+    public async Task<bool> RevokeApiKeyAsync(Guid keyId, CancellationToken cancellationToken)
+    {
+        using var response = await _httpClient.DeleteAsync($"Merchants/me/api-keys/{keyId}",cancellationToken);
+        
+        if(response.StatusCode == HttpStatusCode.NoContent)
+            return  true;
+        else
+            return false;
+    }
 }

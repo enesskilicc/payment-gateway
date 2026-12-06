@@ -9,6 +9,16 @@
         .Split(' ', StringSplitOptions.RemoveEmptyEntries)
         .Take(2)
         .Select(part => char.ToUpper(part[0], trCulture)));
+
+    // Menüde aktif sayfayı işaretle: aria-current="page" sadece bulunduğun sayfanın linkine eklenir
+    // (null dönünce Razor attribute'u hiç yazmaz)
+    var currentController = ViewContext.RouteData.Values["controller"] as string;
+    var currentAction = ViewContext.RouteData.Values["action"] as string;
+    string? NavCurrent(string controller, string action) =>
+        string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase)
+        && string.Equals(currentAction, action, StringComparison.OrdinalIgnoreCase)
+            ? "page"
+            : null;
 }
 <!DOCTYPE html>
 <html lang="tr">
@@ -34,8 +44,8 @@
             </div>
             <div class="nav-group">
                 <span class="nav-label">Menü</span>
-                <a class="nav-link" href="/Home/Index" aria-current="page"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="2" /><rect x="14" y="3" width="7" height="5" rx="2" /><rect x="14" y="12" width="7" height="9" rx="2" /><rect x="3" y="16" width="7" height="5" rx="2" /></svg>Genel Bakış</a>
-                <a class="nav-link" href="/Merchant/MerchantInfo"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h13l-3-3" /><path d="M17 17H4l3 3" /></svg>Üye İş Yerim</a>
+                <a class="nav-link" href="/Home/Index" aria-current="@NavCurrent("Home", "Index")"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="2" /><rect x="14" y="3" width="7" height="5" rx="2" /><rect x="14" y="12" width="7" height="9" rx="2" /><rect x="3" y="16" width="7" height="5" rx="2" /></svg>Genel Bakış</a>
+                <a class="nav-link" href="/Merchant/MerchantInfo" aria-current="@NavCurrent("Merchant", "MerchantInfo")"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9" /><path d="M3 9h18" /><path d="M5 9v11h14V9" /><path d="M10 20v-5h4v5" /></svg>Üye İş Yerim</a>
                 <a class="nav-link" href="transactions.html"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h13l-3-3" /><path d="M17 17H4l3 3" /></svg>İşlemler</a>
                 <a class="nav-link" href="#"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7" /><path d="M3 4v5h5" /></svg>İadeler</a>
                 <a class="nav-link" href="#"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2" /><path d="M3 10h18" /><path d="M7 15h3" /></svg>Hakedişler</a>
@@ -44,7 +54,8 @@
             </div>
             <div class="nav-group">
                 <span class="nav-label">Geliştirici</span>
-                <a class="nav-link" href="/Merchant/ApiKeys"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4" /><path d="M11 12l9-9" /><path d="M17 6l3 3" /></svg>API Anahtarları</a>
+                <a class="nav-link" href="/Merchant/APIIntegration" aria-current="@NavCurrent("Merchant", "APIIntegration")"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9l-4 3 4 3" /><path d="M16 9l4 3-4 3" /><path d="M13.5 5l-3 14" /></svg>API Entegrasyonu</a>
+                <a class="nav-link" href="/Merchant/ApiKeys" aria-current="@NavCurrent("Merchant", "ApiKeys")"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4" /><path d="M11 12l9-9" /><path d="M17 6l3 3" /></svg>API Anahtarları</a>
                 <a class="nav-link" href="#"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.7 21a2 2 0 0 1-3.4 0" /></svg>Webhook'lar</a>
                 <a class="nav-link" href="#"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16" /><path d="M4 12h10" /><path d="M4 18h13" /></svg>İstek Kayıtları</a>
             </div>
