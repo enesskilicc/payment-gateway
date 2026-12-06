@@ -1,0 +1,43 @@
+/* ==========================================================
+   EnesPay Keycloak login teması: Keycloak'a özel ekler.
+   Ortak tasarım styles.css'te (PSP.WEB/wwwroot/assets/styles.css kopyası);
+   burada sadece Keycloak şablonlarının ihtiyaç duyduğu parçalar var.
+   ========================================================== */
+
+/* Logo + dil seçici aynı satırda. Logo, 28px'lik başlığın yanında küçük kalmasın diye panelden büyük */
+.auth-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.auth-main .auth-top .brand-logo { height: 56px; width: auto; }
+
+/* Tarayıcı otomatik doldurduğunda alanlar maviye boyanmasın; tasarımın zemin rengi kalsın */
+.input:-webkit-autofill,
+.input:-webkit-autofill:hover,
+.input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px var(--surface-2) inset;
+  -webkit-text-fill-color: var(--text);
+  caret-color: var(--text);
+  transition: background-color 9999s ease-out 0s;
+}
+.lang-switch { display: flex; gap: 4px; }
+.lang-switch a { font-size: 12px; font-weight: 600; padding: 4px 8px; border-radius: 8px; color: var(--muted); }
+.lang-switch a:hover { color: var(--text); background: var(--bg); }
+.lang-switch a[aria-current="true"] { background: var(--accent-soft); color: var(--accent-hover); }
+
+/* Form ve alan hataları */
+.auth-form { display: flex; flex-direction: column; gap: 20px; }
+.auth-form .field { flex: none; }
+.input[aria-invalid="true"] { border-color: var(--danger); background: var(--surface); }
+.field-error { margin: -8px 0 0; font-size: 13px; color: var(--danger); }
+
+/* OTP gibi ikinci adımlarda: "kullanici@ornek.com · Baştan başla" */
+.attempted-user { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.attempted-user span { font-weight: 600; color: var(--text); }
+.attempted-user a { font-size: 13px; font-weight: 600; }
+
+.auth-info { font-size: 14px; color: var(--muted); }
+.alert p { margin: 0; }
+
+/* Base şablonlardan gelen sayfalar (şifremi unuttum vb.): "Girişe dön" gibi linkler ve butonlar */
+.form-options { font-size: 14px; }
+.form-options a { font-weight: 600; }
+.auth-form input[type="submit"].btn { width: 100%; }
+#kc-info-message p, #kc-content-wrapper p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--text-2); }

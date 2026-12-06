@@ -5,6 +5,8 @@ services:
     command: start-dev
     ports:
       - "8180:8080"
+    volumes:
+      - ./infra/keycloak/themes:/opt/keycloak/themes:ro
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: ${KC_BOOTSTRAP_ADMIN_USERNAME}
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_BOOTSTRAP_ADMIN_PASSWORD}
