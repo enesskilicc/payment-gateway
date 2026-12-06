@@ -19,4 +19,23 @@ public class MerchantController : Controller
         
         return View(details);
     }
+
+    #region Api Keys
+
+    public async Task<IActionResult> ApiKeys(CancellationToken cancellationToken)
+    {
+        var apiKeyList = await _apiClient.GetApiKeysAsync(cancellationToken);
+        return View(apiKeyList);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CreateApiKey(CancellationToken cancellationToken)
+    {
+        var result = await _apiClient.CreateApiKey(cancellationToken);
+        TempData["NewApiKey"] = result.ApiKey;
+        return RedirectToAction(nameof(ApiKeys));
+    }
+
+    #endregion
 }

@@ -379,3 +379,74 @@ button:active, a:active { transform: scale(.97); }
 .doc > div { display: flex; flex-direction: column; gap: 2px; margin-right: auto; min-width: 0; }
 .doc strong { font-size: 14px; font-weight: 600; }
 .doc small { font-size: 12px; color: var(--muted); }
+
+/* ---------- API Anahtarları ---------- */
+.btn-sm { height: 36px; padding: 0 12px; font-size: 13px; border-radius: 10px; }
+.btn-icon.btn-sm { width: 36px; padding: 0; }
+.btn-danger-ghost { color: var(--danger); border-color: transparent; background: transparent; font-weight: 600; }
+.btn-danger-ghost:hover { background: var(--danger-bg); border-color: transparent; }
+.btn:disabled { opacity: .5; cursor: default; pointer-events: none; }
+
+.env-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.env-dot.test { background: var(--warning); }
+.env-dot.live { background: var(--success); }
+[data-env-show][hidden] { display: none !important; }
+
+.alert { display: flex; align-items: flex-start; gap: 12px; padding: 14px 18px; border-radius: 14px; font-size: 14px; line-height: 1.5; }
+.alert svg { flex-shrink: 0; margin-top: 1px; }
+.alert.info { background: var(--accent-soft); color: var(--accent-hover); }
+.alert.warn { background: var(--warning-bg); color: var(--warning); }
+
+.key-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding-top: 16px; border-top: 1px solid var(--row-line); }
+.key-row:first-of-type { border-top: 0; padding-top: 0; }
+.key-meta { flex: 1 1 220px; display: flex; flex-direction: column; gap: 2px; }
+.key-meta strong { font-size: 14px; font-weight: 600; }
+.key-meta small { font-size: 12px; color: var(--muted); }
+.key-field { flex: 2 1 360px; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 14px; border-radius: var(--radius); background: var(--surface-2); border: 1px solid var(--border); }
+.key-value { flex: 1; min-width: 0; font-family: var(--mono); font-size: 13px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.key-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.key-actions .btn { background: var(--surface); }
+
+.scopes { display: flex; flex-wrap: wrap; gap: 6px; }
+.scope { font-family: var(--mono); font-size: 11.5px; font-weight: 500; padding: 3px 8px; border-radius: 6px; background: var(--bg); color: var(--text-2); border: 1px solid var(--border-soft); }
+tr.is-revoked td { opacity: .55; }
+tr.is-revoked td[data-status-cell] { opacity: 1; }
+.badge.neutral { background: var(--bg); color: var(--muted); }
+
+.panel-pop { border-color: var(--accent-soft-2); box-shadow: 0 8px 24px rgba(100, 21, 217, .08); padding: 24px; animation: kPop .3s var(--ease) both; }
+.panel-pop[hidden], .new-key[hidden], .create-form[hidden] { display: none; }
+.create-form, .new-key { display: flex; flex-direction: column; gap: 18px; }
+.textarea { height: auto; padding: 12px 14px; font-family: var(--mono); font-size: 13px; line-height: 1.5; resize: vertical; }
+.scope-grid { border: 0; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.scope-grid legend { font-size: 13px; font-weight: 500; padding: 0; margin-bottom: 8px; }
+.scope-check { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); cursor: pointer; transition: border-color .2s ease, background-color .2s ease; }
+.scope-check:hover { border-color: var(--accent-soft-2); }
+.scope-check:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.scope-check input { width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--accent); flex-shrink: 0; }
+.scope-check strong { display: block; font-size: 12.5px; font-weight: 600; }
+.scope-check small { font-size: 12px; color: var(--muted); }
+.new-key { animation: kStep .4s var(--ease) both; }
+.new-key-head { display: flex; align-items: center; gap: 12px; }
+/* Tek seferlik gösterilen tam anahtar kesilmeden, satır kırılarak görünsün */
+.key-value.is-full { white-space: normal; word-break: break-all; line-height: 1.5; }
+/* .key-field yatay .key-row içinde "flex: 2 1 360px" (genişlik) için yazıldı; dikey .new-key içinde
+   aynı değer yüksekliğe uygulanıp kutuyu 360px uzatıyordu */
+.new-key .key-field { flex: none; }
+.empty-state { padding: 0 22px 24px; display: flex; flex-direction: column; gap: 4px; }
+
+/* ---------- Onay penceresi (<dialog>) ---------- */
+.modal { width: min(440px, calc(100vw - 32px)); padding: 0; border: 0; border-radius: var(--radius-lg); background: var(--surface); color: var(--text); box-shadow: 0 24px 60px rgba(16, 23, 71, .25); }
+.modal::backdrop { background: rgba(16, 23, 71, .45); }
+.modal[open] { animation: kPop .25s var(--ease) both; }
+.modal-body { display: flex; flex-direction: column; gap: 14px; padding: 24px; margin: 0; }
+.modal-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: var(--danger-bg); color: var(--danger); }
+.modal-text { font-size: 14px; line-height: 1.6; color: var(--text-2); }
+
+.mini-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.mini-stats div { padding: 12px 14px; border-radius: 14px; background: var(--bg); display: flex; flex-direction: column; gap: 4px; }
+.mini-stats span { font-size: 12px; color: var(--muted); }
+.mini-stats strong { font-size: 18px; letter-spacing: -.3px; }
+
+.tips { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; font-size: 13px; color: var(--text-2); line-height: 1.5; }
+.tips li { display: flex; align-items: flex-start; gap: 12px; }
+.tips svg { flex-shrink: 0; width: 18px; height: 18px; color: var(--accent); margin-top: 1px; }

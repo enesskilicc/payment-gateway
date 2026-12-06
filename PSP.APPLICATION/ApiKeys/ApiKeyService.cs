@@ -47,5 +47,12 @@ namespace PSP.APPLICATION.ApiKeys
 
             return true;
         }
+
+        public async Task<IReadOnlyList<ApiKeyResponse>> ListAsync(Guid merchantId, CancellationToken cancellationToken)
+        {
+            var list = await _apiKeyRepository.ListByMerchantAsync(merchantId, cancellationToken);
+
+            return list.Select(ApiKeyResponse.FromDomain).ToList();
+        }
     }
 }

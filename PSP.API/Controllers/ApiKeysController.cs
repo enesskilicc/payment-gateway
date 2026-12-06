@@ -1,11 +1,14 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using PSP.API.Authentication;
 using PSP.APPLICATION.ApiKeys;
 
 namespace PSP.API.Controllers
 {
-    [Route("api/merchants/{merchantId:guid}/api-keys")]
+    [Route("api/merchants/me/api-keys")]
     [ApiController]
+    [Authorize(Policy = AuthorizationPolicies.PanelUser)]
     public class ApiKeysController : ControllerBase
     {
         private readonly ApiKeyService _apiKeyService;
@@ -15,8 +18,9 @@ namespace PSP.API.Controllers
             _apiKeyService = apiKeyService;
         }
         [HttpPost]
-        public async Task<IActionResult> Create(Guid merchantId, CancellationToken cancellationToken)
+        public async Task<IActionResult> Create(CancellationToken cancellationToken)
         {
+            var merchantId = User.GetMerchantId();
             var apiKey = await _apiKeyService.CreateAsync(merchantId, cancellationToken);
 
             if (apiKey is null)
@@ -25,14 +29,24 @@ namespace PSP.API.Controllers
             return StatusCode(201, apiKey);
         }
         [HttpDelete("{keyId:guid}")]
-        public async Task<IActionResult> Revoke(Guid merchantId, Guid keyId, CancellationToken cancellationToken)
+        public async Task<IActionResult> Revoke(Guid keyId, CancellationToken cancellationToken)
         {
+            var merchantId = User.GetMerchantId();
             var result = await _apiKeyService.RevokeAsync(keyId, merchantId, cancellationToken);
 
             if (!result)
                 return NotFound();
 
             return NoContent();
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> List(CancellationToken cancellationToken)
+        {
+            var merchantId = User.GetMerchantId();
+            var result = await _apiKeyService.ListAsync(merchantId,cancellationToken);
+            
+            return Ok(result);
         }
     }
 }

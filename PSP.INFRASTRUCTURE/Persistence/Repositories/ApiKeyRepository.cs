@@ -31,5 +31,10 @@ namespace PSP.INFRASTRUCTURE.Persistence.Repositories
         {
             return _context.ApiKeys.FirstOrDefaultAsync(x=>x.Id == id && x.MerchantId == merchantId,cancellationToken);
         }
+
+        public Task<List<ApiKey>> ListByMerchantAsync(Guid merchantId, CancellationToken cancellationToken)
+        {
+            return _context.ApiKeys.Where(x => x.MerchantId == merchantId).AsNoTracking().OrderByDescending(x=>x.CreatedAt).ToListAsync(cancellationToken);
+        }
     }
 }

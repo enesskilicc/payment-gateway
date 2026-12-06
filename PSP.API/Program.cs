@@ -80,6 +80,11 @@ builder.Services.AddAuthorization(options =>
         .RequireAuthenticatedUser()
         .RequireClaim(ApiKeyAuthenticationHandler.MerchantIdClaim)
         .Build();
+    
+    options.AddPolicy(AuthorizationPolicies.PanelUser, policy => 
+        policy.AddAuthenticationSchemes(JwtBearerDefaults.AuthenticationScheme)
+            .RequireAuthenticatedUser()
+            .RequireClaim(ApiKeyAuthenticationHandler.MerchantIdClaim));
 });
 
 

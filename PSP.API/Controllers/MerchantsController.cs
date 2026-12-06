@@ -37,7 +37,7 @@ namespace PSP.API.Controllers
         }
 
         [HttpGet("me/details")]
-        [Authorize]
+        [Authorize(Policy = AuthorizationPolicies.PanelUser)]
         public async Task<IActionResult> GetDetails(CancellationToken cancellationToken)
         {
             var merchantId = User.GetMerchantId();

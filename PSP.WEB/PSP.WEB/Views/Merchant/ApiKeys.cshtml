@@ -1,0 +1,231 @@
+@using System.Globalization
+@using PSP.WEB.Dtos.ApiKey
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+@model IEnumerable<ApiKeyDto>?
+@{
+  ViewData["Title"] = "API Anahtarları";
+
+  // Liste null gelirse boş liste gibi davran (sayfa 500 vermesin)
+  var keys = Model?.ToList() ?? new List<ApiKeyDto>();
+
+  // Controller yeni anahtarın tam halini TempData["NewApiKey"] ile gönderir.
+  // TempData okunduğu istekte silinir: anahtar yalnızca bir kez görünür.
+  var newApiKey = TempData["NewApiKey"] as string;
+
+  // "Hızlı Başlangıç" örneği ortamın gerçek API adresini göstersin
+  var apiBaseUrl = Configuration["PspApi:BaseUrl"] ?? "";
+  var apiDocsUrl = Uri.TryCreate(apiBaseUrl, UriKind.Absolute, out var apiUri) ? new Uri(apiUri, "/swagger").ToString() : "#";
+}
+@functions {
+  private static readonly TimeZoneInfo Istanbul = TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul");
+
+  // API zamanları UTC gönderir; panelde Türkiye saatiyle gösteriyoruz
+  private static string FormatDate(DateTimeOffset value) =>
+      TimeZoneInfo.ConvertTime(value, Istanbul).ToString("dd.MM.yyyy HH:mm:ss", CultureInfo.InvariantCulture);
+}
+
+<header class="page-header">
+  <div class="page-title">
+    <h1>API Anahtarları</h1>
+    <p>Entegrasyonlarının kimlik doğrulaması için anahtarları yönet</p>
+  </div>
+  @* POST + antiforgery token (form tag helper ekler) → MerchantController.CreateApiKey *@
+  <form method="post" asp-action="CreateApiKey" data-submit-once>
+    <button type="submit" class="btn btn-primary">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      Yeni Anahtar Oluştur
+    </button>
+  </form>
+</header>
+
+<div class="alert info">
+  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>
+  <p><strong>Test ortamındasın.</strong> Bu anahtarlarla yapılan işlemler gerçek karttan çekim yapmaz; test kartlarıyla dilediğin kadar deneyebilirsin.</p>
+</div>
+
+@if (newApiKey is not null)
+{
+  <section class="card panel-pop new-key" aria-labelledby="new-key-title">
+    <div class="new-key-head">
+      <div class="icon-tile success">
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>
+      </div>
+      <div>
+        <h2 class="card-title" id="new-key-title">Anahtar oluşturuldu</h2>
+        <span class="card-sub">Bu anahtarı <strong>yalnızca şimdi</strong> görebilirsin. Sayfadan ayrıldığında bir daha gösterilemez; güvenli bir yere kaydet.</span>
+      </div>
+    </div>
+    <div class="key-field">
+      <code class="key-value is-full">@newApiKey</code>
+      <div class="key-actions">
+        <button type="button" class="btn btn-sm" data-copy="@newApiKey" aria-label="Anahtarı kopyala">
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+          Kopyala
+        </button>
+      </div>
+    </div>
+    <div class="form-actions">
+      <a class="btn btn-primary" asp-action="ApiKeys">Kaydettim, kapat</a>
+    </div>
+  </section>
+}
+
+<div class="row-2">
+  <div class="main-col">
+    <section class="card card-flush">
+      <div class="card-head" style="padding:20px 22px">
+        <div>
+          <h2 class="card-title">API Anahtarlarım</h2>
+          <span class="card-sub">Tam yetkili gizli anahtarlar. Güvenlik için yalnızca ilk karakterleri gösterilir.</span>
+        </div>
+      </div>
+
+      @if (keys.Count == 0)
+      {
+        <div class="empty-state">
+          <strong>Henüz bir API anahtarın yok</strong>
+          <span class="card-sub">“Yeni Anahtar Oluştur” ile ilk anahtarını üretebilirsin.</span>
+        </div>
+      }
+      else
+      {
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Anahtar</th>
+                <th>Oluşturulma</th>
+                <th>Durum</th>
+                <th><span class="sr-only">İşlem</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @foreach (var key in keys)
+              {
+                var isRevoked = key.RevokedAt is not null;
+                <tr class="@(isRevoked ? "is-revoked" : null)">
+                  <td><span class="mono">@key.Prefix…</span></td>
+                  <td>@FormatDate(key.CreatedAt)</td>
+                  <td data-status-cell>
+                    @if (isRevoked)
+                    {
+                      <span class="badge neutral">İptal edildi</span>
+                      <small class="muted" style="display:block;margin-top:4px">@FormatDate(key.RevokedAt!.Value)</small>
+                    }
+                    else
+                    {
+                      <span class="badge success">Aktif</span>
+                    }
+                  </td>
+                  <td>
+                    @if (!isRevoked)
+                    {
+                      <button type="button" class="btn btn-sm btn-danger-ghost" data-revoke-open data-key-id="@key.Id" data-key-prefix="@key.Prefix">İptal Et</button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  </div>
+
+  <div class="side-col">
+    <section class="card">
+      <h2 class="card-title">API Kullanımı</h2>
+      <div class="mini-stats">
+        <div><span>İstek (24s)</span><strong class="num">12.480</strong></div>
+        <div><span>Hata oranı</span><strong class="num">%0,8</strong></div>
+        <div><span>Ort. yanıt</span><strong class="num">186 ms</strong></div>
+        <div><span>Hız limiti</span><strong class="num">100/sn</strong></div>
+      </div>
+      <a href="#" style="font-size:14px;font-weight:600;padding:6px 0">İstek kayıtlarını gör →</a>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Hızlı Başlangıç</h2>
+      <span class="card-sub">Gizli anahtarını <span class="mono">Authorization</span> başlığında gönder. Tutar kuruş cinsindendir.</span>
+      <pre class="code">curl @(apiBaseUrl)payments \
+  -H "Authorization: Bearer sk_test_…" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: siparis-1001" \
+  -d '{"amount":124990,"currency":"TRY","merchantOrderId":"SIPARIS-1001"}'</pre>
+      <a href="@apiDocsUrl" target="_blank" rel="noopener" style="font-size:14px;font-weight:600;padding:6px 0">API dokümantasyonu →</a>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Güvenlik Önerileri</h2>
+      <ul class="tips">
+        <li>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          <span>Gizli anahtarı kodun içine değil, ortam değişkenine koy.</span>
+        </li>
+        <li>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg>
+          <span>Her entegrasyon için (web sitesi, ERP, mobil backend) ayrı anahtar kullan; biri sızarsa yalnızca onu iptal edersin.</span>
+        </li>
+        <li>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>
+          <span>Anahtarı değiştirirken önce yenisini oluştur, sistemlerini güncelle, sonra eskisini iptal et; kesinti yaşanmaz.</span>
+        </li>
+        <li>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17h.01"/></svg>
+          <span>Sızdığından şüphelendiğin anahtarı hemen iptal et.</span>
+        </li>
+      </ul>
+    </section>
+  </div>
+</div>
+
+@* İptal onayı: tarayıcının yerleşik <dialog> penceresi (Esc ile kapanır, odak içeride kalır) *@
+<dialog class="modal" id="revoke-dialog" aria-labelledby="revoke-dialog-title">
+  @* POST + antiforgery token → MerchantController.RevokeApiKey(Guid keyId) *@
+  <form method="post" asp-action="RevokeApiKey" class="modal-body" data-submit-once>
+    <input type="hidden" name="keyId" id="revoke-key-id" />
+    <div class="modal-icon">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17h.01"/></svg>
+    </div>
+    <h2 class="card-title" id="revoke-dialog-title">Anahtarı iptal etmek istediğine emin misin?</h2>
+    <p class="modal-text">
+      <span class="mono" id="revoke-key-prefix"></span>… anahtarını kullanan entegrasyonlar anında <strong>401</strong> almaya başlar.
+      Bu işlem geri alınamaz.
+    </p>
+    <div class="form-actions">
+      <button type="button" class="btn" data-revoke-cancel autofocus>Vazgeç</button>
+      <button type="submit" class="btn btn-danger">Evet, iptal et</button>
+    </div>
+  </form>
+</dialog>
+
+@section Scripts {
+  <script>
+    (function () {
+      // İptal Et → onay penceresini aç; seçilen anahtarın id'sini gizli alana yaz
+      var dialog = document.getElementById('revoke-dialog');
+      var keyIdInput = document.getElementById('revoke-key-id');
+      var keyPrefix = document.getElementById('revoke-key-prefix');
+
+      document.querySelectorAll('[data-revoke-open]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          keyIdInput.value = btn.getAttribute('data-key-id');
+          keyPrefix.textContent = btn.getAttribute('data-key-prefix');
+          dialog.showModal();
+        });
+      });
+
+      dialog.querySelector('[data-revoke-cancel]').addEventListener('click', function () { dialog.close(); });
+
+      // Pencerenin dışına (karartılmış alana) tıklayınca kapat
+      dialog.addEventListener('click', function (e) { if (e.target === dialog) dialog.close(); });
+
+      // Çift tıklamada iki anahtar üretilmesin / iki kez iptal isteği gitmesin
+      document.querySelectorAll('form[data-submit-once]').forEach(function (form) {
+        form.addEventListener('submit', function () {
+          form.querySelectorAll('button[type="submit"]').forEach(function (b) { b.disabled = true; });
+        });
+      });
+    })();
+  </script>
+}
