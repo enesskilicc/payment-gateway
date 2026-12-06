@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using PSP.API.Authentication;
@@ -34,7 +36,6 @@ builder.Services.AddControllers()
             };
         };
     });
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi(options =>
 {
     options.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
@@ -42,9 +43,45 @@ builder.Services.AddOpenApi(options =>
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
-builder.Services.AddAuthentication(ApiKeyAuthenticationHandler.SchemeName)
-    .AddScheme<AuthenticationSchemeOptions, ApiKeyAuthenticationHandler>(ApiKeyAuthenticationHandler.SchemeName, null);
-builder.Services.AddAuthorization();
+const string ApiKeyOrJwt = "ApiKeyOrJwt";
+
+var keycloakAuthority = builder.Configuration["Keycloak:Authority"]
+                        ?? throw new InvalidOperationException("Keycloak:Authority ayarı bulunamadı!");
+var keycloakAudience = builder.Configuration["Keycloak:Audience"]
+                       ?? throw new InvalidOperationException("Keycloak:Audience ayarı bulunamadı!");
+
+builder.Services.AddAuthentication(ApiKeyOrJwt)
+    .AddPolicyScheme(ApiKeyOrJwt, "API key veya Keycloak JWT", options =>
+    {
+        options.ForwardDefaultSelector = context =>
+        {
+            string? authorization = context.Request.Headers.Authorization;
+
+            return string.IsNullOrEmpty(authorization)
+                   || authorization.StartsWith("Bearer sk_", StringComparison.Ordinal)
+                ? ApiKeyAuthenticationHandler.SchemeName
+                : JwtBearerDefaults.AuthenticationScheme;
+        };
+    })
+    .AddScheme<AuthenticationSchemeOptions, ApiKeyAuthenticationHandler>(ApiKeyAuthenticationHandler.SchemeName, null)
+    .AddJwtBearer(options =>
+    {
+        options.Authority = keycloakAuthority;
+        options.Audience = keycloakAudience;
+        options.RequireHttpsMetadata = !builder.Environment.IsDevelopment();
+        options.MapInboundClaims = false;
+        options.TokenValidationParameters.ClockSkew = TimeSpan.FromSeconds(30);
+    });
+
+builder.Services.AddAuthorization(options =>
+{
+    // [Authorize] = kimliği doğrulanmış olmalı + merchant_id claim'i olmalı
+    options.DefaultPolicy = new AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .RequireClaim(ApiKeyAuthenticationHandler.MerchantIdClaim)
+        .Build();
+});
+
 
 var app = builder.Build();
 app.UseExceptionHandler();
