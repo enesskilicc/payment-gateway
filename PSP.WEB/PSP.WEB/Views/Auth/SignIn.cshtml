@@ -7,18 +7,19 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Giriş Yap · kese</title>
+    <title>Giriş Yap · EnesPay</title>
+    <link rel="icon" href="~/favicon.ico" sizes="any" />
+    <link rel="icon" href="~/assets/brand/enespay-icon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="~/assets/styles.css">
+    <link rel="stylesheet" href="~/assets/styles.css" asp-append-version="true" />
 </head>
 <body>
     <div class="auth">
         <main class="auth-main">
             <div class="brand">
-                <div class="brand-mark"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12c3-6 13-6 16 0" /><path d="M4 12c3 6 13 6 16 0" /></svg></div>
-                <span class="brand-name">kese</span>
+                <img class="brand-logo" src="~/assets/brand/enespay-logo.svg" alt="EnesPay" width="139" height="34" />
             </div>
 
             <div>
@@ -76,7 +77,7 @@
                 </div>
             </div>
 
-            <p class="auth-foot">© 2026 kese · Kişisel geliştirme projesi</p>
+            <p class="auth-foot">© 2026 EnesPay · Kişisel geliştirme projesi</p>
         </main>
 
         <aside class="auth-art" aria-hidden="true">
@@ -86,7 +87,7 @@
                 <div class="float-card a">
                     <span>Bugünkü hacim</span>
                     <strong class="num">₺128.450</strong>
-                    <svg width="100%" height="56" viewBox="0 0 260 56" preserveAspectRatio="none"><path class="draw" pathLength="1" d="M0 46 C30 44 40 30 70 32 C100 34 115 20 145 22 C175 24 190 10 220 12 C240 13 250 6 260 4" fill="none" stroke="#4B5CE6" stroke-width="2.5" stroke-linecap="round" /></svg>
+                    <svg width="100%" height="56" viewBox="0 0 260 56" preserveAspectRatio="none"><path class="draw" pathLength="1" d="M0 46 C30 44 40 30 70 32 C100 34 115 20 145 22 C175 24 190 10 220 12 C240 13 250 6 260 4" fill="none" style="stroke:var(--accent)" stroke-width="2.5" stroke-linecap="round" /></svg>
                 </div>
                 <div class="float-card b">
                     <div class="icon-tile success"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10" /></svg></div>
@@ -99,6 +100,6 @@
             </div>
         </aside>
     </div>
-    <script src="assets/app.js"></script>
+    <script src="~/assets/app.js" asp-append-version="true"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-/* kese — Yönetim Paneli · küçük etkileşimler (framework yok) */
+/* EnesPay — Yönetim Paneli · küçük etkileşimler (framework yok) */
 (function () {
   'use strict';
 

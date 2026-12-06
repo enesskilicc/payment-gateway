@@ -2,154 +2,152 @@
     ViewData["Title"] = "Home Page";
 }
 
-<main class="content">
-    <header class="page-header">
-        <div class="page-title">
-            <h1>Genel Bakış</h1>
-            <p>Ödeme trafiğinin bugünkü özeti</p>
-        </div>
-        <label class="search">
-            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
-            <span class="sr-only">İşlem ara</span>
-            <input type="search" placeholder="Ödeme ID, e-posta, kart son 4…">
-        </label>
-        <button type="button" class="btn">
-            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
-            Son 7 gün
-        </button>
-        <button type="button" class="btn btn-primary">
-            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>
-            Ödeme Linki Oluştur
-        </button>
-    </header>
+<header class="page-header">
+    <div class="page-title">
+        <h1>Genel Bakış</h1>
+        <p>Ödeme trafiğinin bugünkü özeti</p>
+    </div>
+    <label class="search">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+        <span class="sr-only">İşlem ara</span>
+        <input type="search" placeholder="Ödeme ID, e-posta, kart son 4…">
+    </label>
+    <button type="button" class="btn">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
+        Son 7 gün
+    </button>
+    <button type="button" class="btn btn-primary">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>
+        Ödeme Linki Oluştur
+    </button>
+</header>
 
-    <section class="kpi-grid stagger" aria-label="Özet metrikler">
-        <div class="card kpi hover-lift">
-            <div class="kpi-top">Toplam Hacim <span class="delta up">+12,4%</span></div>
-            <span class="kpi-value num">₺842.615,20</span>
-            <span class="kpi-sub">Geçen haftaya göre</span>
-        </div>
-        <div class="card kpi hover-lift">
-            <div class="kpi-top">Başarılı İşlem <span class="delta up">+8,1%</span></div>
-            <span class="kpi-value num">3.418</span>
-            <span class="kpi-sub">Toplam 3.602 denemeden</span>
-        </div>
-        <div class="card kpi hover-lift">
-            <div class="kpi-top">Başarı Oranı <span class="delta up">+0,6</span></div>
-            <span class="kpi-value num">%94,9</span>
-            <span class="kpi-sub">Sektör ortalaması ~%92</span>
-        </div>
-        <div class="card kpi hover-lift">
-            <div class="kpi-top">İade Tutarı <span class="delta down">+3,2%</span></div>
-            <span class="kpi-value num">₺12.940,00</span>
-            <span class="kpi-sub">27 iade talebi</span>
-        </div>
-    </section>
+<section class="kpi-grid stagger" aria-label="Özet metrikler">
+    <div class="card kpi hover-lift">
+        <div class="kpi-top">Toplam Hacim <span class="delta up">+12,4%</span></div>
+        <span class="kpi-value num">₺842.615,20</span>
+        <span class="kpi-sub">Geçen haftaya göre</span>
+    </div>
+    <div class="card kpi hover-lift">
+        <div class="kpi-top">Başarılı İşlem <span class="delta up">+8,1%</span></div>
+        <span class="kpi-value num">3.418</span>
+        <span class="kpi-sub">Toplam 3.602 denemeden</span>
+    </div>
+    <div class="card kpi hover-lift">
+        <div class="kpi-top">Başarı Oranı <span class="delta up">+0,6</span></div>
+        <span class="kpi-value num">%94,9</span>
+        <span class="kpi-sub">Sektör ortalaması ~%92</span>
+    </div>
+    <div class="card kpi hover-lift">
+        <div class="kpi-top">İade Tutarı <span class="delta down">+3,2%</span></div>
+        <span class="kpi-value num">₺12.940,00</span>
+        <span class="kpi-sub">27 iade talebi</span>
+    </div>
+</section>
 
-    <section class="row-2">
-        <div class="card wide">
-            <div class="card-head">
-                <div>
-                    <h2 class="card-title">İşlem Hacmi</h2>
-                    <span class="card-sub">Günlük başarılı ödeme tutarı (₺)</span>
-                </div>
-                <div class="segmented" role="group" aria-label="Zaman aralığı">
-                    <button type="button" aria-pressed="false">24s</button>
-                    <button type="button" aria-pressed="true">7g</button>
-                    <button type="button" aria-pressed="false">30g</button>
-                </div>
-            </div>
-            <div class="chart">
-                <svg role="img" aria-label="Son 7 günün işlem hacmi grafiği" viewBox="0 0 700 240" preserveAspectRatio="none">
-                    <defs>
-                        <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stop-color="#4B5CE6" stop-opacity=".18" />
-                            <stop offset="100%" stop-color="#4B5CE6" stop-opacity="0" />
-                        </linearGradient>
-                    </defs>
-                    <path d="M0 60H700M0 120H700M0 180H700" stroke="#EEF0F5" vector-effect="non-scaling-stroke" />
-                    <path class="fade-late" d="M0 170 C60 160 80 130 117 135 C160 140 190 150 233 120 C280 88 310 110 350 100 C395 90 420 70 467 78 C510 86 545 60 583 52 C625 44 660 40 700 34 L700 240 L0 240 Z" fill="url(#area)" />
-                    <path class="draw" pathLength="1" d="M0 170 C60 160 80 130 117 135 C160 140 190 150 233 120 C280 88 310 110 350 100 C395 90 420 70 467 78 C510 86 545 60 583 52 C625 44 660 40 700 34" fill="none" stroke="#4B5CE6" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke" />
-                    <path class="fade-late" d="M0 200 C70 196 120 190 175 186 C240 180 300 184 350 176 C410 168 460 172 525 164 C590 158 640 160 700 150" fill="none" stroke="#B9C0F4" stroke-width="2" stroke-dasharray="5 6" vector-effect="non-scaling-stroke" />
-                </svg>
-                <div class="chart-tip"><span>Cumartesi</span><strong class="num">₺184.320,50</strong></div>
-            </div>
-            <div class="chart-x"><span>Pzt</span><span>Sal</span><span>Çar</span><span>Per</span><span>Cum</span><span>Cmt</span><span>Paz</span></div>
-            <div class="legend">
-                <span><i style="background:#4B5CE6"></i>Bu hafta</span>
-                <span><i style="background:#B9C0F4"></i>Geçen hafta</span>
-            </div>
-        </div>
-
-        <div class="card narrow">
+<section class="row-2">
+    <div class="card wide">
+        <div class="card-head">
             <div>
-                <h2 class="card-title">Ödeme Yöntemleri</h2>
-                <span class="card-sub">İşlem adedine göre dağılım</span>
+                <h2 class="card-title">İşlem Hacmi</h2>
+                <span class="card-sub">Günlük başarılı ödeme tutarı (₺)</span>
             </div>
-            <div class="bar-item"><div class="label"><span>Kredi Kartı</span><span>58%</span></div><div class="bar"><div class="grow" style="width:58%;background:#4B5CE6"></div></div></div>
-            <div class="bar-item"><div class="label"><span>Banka Kartı</span><span>27%</span></div><div class="bar"><div class="grow" style="width:27%;background:#8B97F0"></div></div></div>
-            <div class="bar-item"><div class="label"><span>Taksitli Ödeme</span><span>11%</span></div><div class="bar"><div class="grow" style="width:11%;background:#13A38B"></div></div></div>
-            <div class="bar-item"><div class="label"><span>Havale / EFT</span><span>4%</span></div><div class="bar"><div class="grow" style="width:4%;background:#F2A93B"></div></div></div>
-            <div class="info-tile">
-                <div class="icon-tile success"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z" /><path d="M9 12l2 2 4-4" /></svg></div>
-                <div><strong>3D Secure oranı %94</strong><small>Son 7 gündeki kartlı ödemeler</small></div>
+            <div class="segmented" role="group" aria-label="Zaman aralığı">
+                <button type="button" aria-pressed="false">24s</button>
+                <button type="button" aria-pressed="true">7g</button>
+                <button type="button" aria-pressed="false">30g</button>
             </div>
         </div>
-    </section>
+        <div class="chart">
+            <svg role="img" aria-label="Son 7 günün işlem hacmi grafiği" viewBox="0 0 700 240" preserveAspectRatio="none">
+                <defs>
+                    <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" style="stop-color:var(--accent)" stop-opacity=".18" />
+                        <stop offset="100%" style="stop-color:var(--accent)" stop-opacity="0" />
+                    </linearGradient>
+                </defs>
+                <path d="M0 60H700M0 120H700M0 180H700" style="stroke:var(--border-soft)" vector-effect="non-scaling-stroke" />
+                <path class="fade-late" d="M0 170 C60 160 80 130 117 135 C160 140 190 150 233 120 C280 88 310 110 350 100 C395 90 420 70 467 78 C510 86 545 60 583 52 C625 44 660 40 700 34 L700 240 L0 240 Z" fill="url(#area)" />
+                <path class="draw" pathLength="1" d="M0 170 C60 160 80 130 117 135 C160 140 190 150 233 120 C280 88 310 110 350 100 C395 90 420 70 467 78 C510 86 545 60 583 52 C625 44 660 40 700 34" fill="none" style="stroke:var(--accent)" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+                <path class="fade-late" d="M0 200 C70 196 120 190 175 186 C240 180 300 184 350 176 C410 168 460 172 525 164 C590 158 640 160 700 150" fill="none" style="stroke:var(--accent-faint)" stroke-width="2" stroke-dasharray="5 6" vector-effect="non-scaling-stroke" />
+            </svg>
+            <div class="chart-tip"><span>Cumartesi</span><strong class="num">₺184.320,50</strong></div>
+        </div>
+        <div class="chart-x"><span>Pzt</span><span>Sal</span><span>Çar</span><span>Per</span><span>Cum</span><span>Cmt</span><span>Paz</span></div>
+        <div class="legend">
+            <span><i style="background:var(--accent)"></i>Bu hafta</span>
+            <span><i style="background:var(--accent-faint)"></i>Geçen hafta</span>
+        </div>
+    </div>
 
-    <section class="card card-flush">
-        <div class="card-head" style="padding:20px 22px">
-            <h2 class="card-title">Son İşlemler</h2>
-            <a href="transactions.html" style="font-size:14px;font-weight:600;padding:10px 4px">Tümünü gör →</a>
+    <div class="card narrow">
+        <div>
+            <h2 class="card-title">Ödeme Yöntemleri</h2>
+            <span class="card-sub">İşlem adedine göre dağılım</span>
         </div>
-        <div class="table-wrap">
-            <table class="table">
-                <thead>
-                    <tr><th>Ödeme ID</th><th>Müşteri</th><th>Yöntem</th><th>Tarih</th><th>Durum</th><th>Tutar</th></tr>
-                </thead>
-                <tbody>
-                    <tr data-status="ok">
-                        <td><a class="id" href="transaction-detail.html">pay_8F2K91</a></td>
-                        <td class="cust"><strong>Elif Kaya</strong><small>elif.kaya@ornek.com</small></td>
-                        <td>Visa •••• 4242</td>
-                        <td>Bugün, 21:14</td>
-                        <td><span class="badge success">Başarılı</span></td>
-                        <td class="amount">₺1.249,90</td>
-                    </tr>
-                    <tr data-status="fail">
-                        <td><a class="id" href="transaction-detail.html">pay_8F2K7Q</a></td>
-                        <td class="cust"><strong>Mert Demir</strong><small>mert@ornek.com</small></td>
-                        <td>Mastercard •••• 5100</td>
-                        <td>Bugün, 20:52</td>
-                        <td><span class="badge danger">Başarısız</span></td>
-                        <td class="amount">₺389,00</td>
-                    </tr>
-                    <tr data-status="pend">
-                        <td><a class="id" href="transaction-detail.html">pay_8F2K5Z</a></td>
-                        <td class="cust"><strong>Zeynep Arslan</strong><small>zeynep.a@ornek.com</small></td>
-                        <td>Troy •••• 9792</td>
-                        <td>Bugün, 20:31</td>
-                        <td><span class="badge warning">Beklemede</span></td>
-                        <td class="amount">₺4.560,00</td>
-                    </tr>
-                    <tr data-status="ref">
-                        <td><a class="id" href="transaction-detail.html">pay_8F2K3B</a></td>
-                        <td class="cust"><strong>Can Yıldız</strong><small>can.yildiz@ornek.com</small></td>
-                        <td>Visa •••• 1881</td>
-                        <td>Bugün, 19:47</td>
-                        <td><span class="badge refund">İade</span></td>
-                        <td class="amount">₺720,50</td>
-                    </tr>
-                    <tr data-status="ok">
-                        <td><a class="id" href="transaction-detail.html">pay_8F2K1A</a></td>
-                        <td class="cust"><strong>Ayşe Şahin</strong><small>ayse@ornek.com</small></td>
-                        <td>Mastercard •••• 4444</td>
-                        <td>Bugün, 19:05</td>
-                        <td><span class="badge success">Başarılı</span></td>
-                        <td class="amount">₺2.199,00</td>
-                    </tr>
-                </tbody>
-            </table>
+        <div class="bar-item"><div class="label"><span>Kredi Kartı</span><span>58%</span></div><div class="bar"><div class="grow" style="width:58%;background:var(--accent)"></div></div></div>
+        <div class="bar-item"><div class="label"><span>Banka Kartı</span><span>27%</span></div><div class="bar"><div class="grow" style="width:27%;background:var(--accent-light)"></div></div></div>
+        <div class="bar-item"><div class="label"><span>Taksitli Ödeme</span><span>11%</span></div><div class="bar"><div class="grow" style="width:11%;background:#13A38B"></div></div></div>
+        <div class="bar-item"><div class="label"><span>Havale / EFT</span><span>4%</span></div><div class="bar"><div class="grow" style="width:4%;background:#F2A93B"></div></div></div>
+        <div class="info-tile">
+            <div class="icon-tile success"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z" /><path d="M9 12l2 2 4-4" /></svg></div>
+            <div><strong>3D Secure oranı %94</strong><small>Son 7 gündeki kartlı ödemeler</small></div>
         </div>
-    </section>
-</main>
+    </div>
+</section>
+
+<section class="card card-flush">
+    <div class="card-head" style="padding:20px 22px">
+        <h2 class="card-title">Son İşlemler</h2>
+        <a href="transactions.html" style="font-size:14px;font-weight:600;padding:10px 4px">Tümünü gör →</a>
+    </div>
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr><th>Ödeme ID</th><th>Müşteri</th><th>Yöntem</th><th>Tarih</th><th>Durum</th><th>Tutar</th></tr>
+            </thead>
+            <tbody>
+                <tr data-status="ok">
+                    <td><a class="id" href="transaction-detail.html">pay_8F2K91</a></td>
+                    <td class="cust"><strong>Elif Kaya</strong><small>elif.kaya@ornek.com</small></td>
+                    <td>Visa •••• 4242</td>
+                    <td>Bugün, 21:14</td>
+                    <td><span class="badge success">Başarılı</span></td>
+                    <td class="amount">₺1.249,90</td>
+                </tr>
+                <tr data-status="fail">
+                    <td><a class="id" href="transaction-detail.html">pay_8F2K7Q</a></td>
+                    <td class="cust"><strong>Mert Demir</strong><small>mert@ornek.com</small></td>
+                    <td>Mastercard •••• 5100</td>
+                    <td>Bugün, 20:52</td>
+                    <td><span class="badge danger">Başarısız</span></td>
+                    <td class="amount">₺389,00</td>
+                </tr>
+                <tr data-status="pend">
+                    <td><a class="id" href="transaction-detail.html">pay_8F2K5Z</a></td>
+                    <td class="cust"><strong>Zeynep Arslan</strong><small>zeynep.a@ornek.com</small></td>
+                    <td>Troy •••• 9792</td>
+                    <td>Bugün, 20:31</td>
+                    <td><span class="badge warning">Beklemede</span></td>
+                    <td class="amount">₺4.560,00</td>
+                </tr>
+                <tr data-status="ref">
+                    <td><a class="id" href="transaction-detail.html">pay_8F2K3B</a></td>
+                    <td class="cust"><strong>Can Yıldız</strong><small>can.yildiz@ornek.com</small></td>
+                    <td>Visa •••• 1881</td>
+                    <td>Bugün, 19:47</td>
+                    <td><span class="badge refund">İade</span></td>
+                    <td class="amount">₺720,50</td>
+                </tr>
+                <tr data-status="ok">
+                    <td><a class="id" href="transaction-detail.html">pay_8F2K1A</a></td>
+                    <td class="cust"><strong>Ayşe Şahin</strong><small>ayse@ornek.com</small></td>
+                    <td>Mastercard •••• 4444</td>
+                    <td>Bugün, 19:05</td>
+                    <td><span class="badge success">Başarılı</span></td>
+                    <td class="amount">₺2.199,00</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
