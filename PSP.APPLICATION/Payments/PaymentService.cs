@@ -3,6 +3,8 @@ using PSP.DOMAIN.Models;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using PSP.APPLICATION.Common;
+using PSP.DOMAIN.Enums;
 
 namespace PSP.APPLICATION.Payments
 {
@@ -26,7 +28,7 @@ namespace PSP.APPLICATION.Payments
             var merchant = await _merchantRepository.GetByIdAsync(merchantId, cancellationToken) ?? throw new InvalidOperationException($"Doğrulanmış merchant bulunamadı: {merchantId}");
             merchant.EnsureActive();
             var money = new Money(request.Amount, request.Currency);
-            var payment = new Payment(merchant.Id, money, request.MerchantOrderId);
+            var payment = new Payment(merchant.Id, money, request.MerchantOrderId,CaptureMethod.Authomatic,PaymentChannel.Web,"");
             await _paymentRepository.AddAsync(payment, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
@@ -149,6 +151,16 @@ namespace PSP.APPLICATION.Payments
 
             return PaymentResponse.FromDomain(payment);
         }
+        
+        public async Task<PagedResponse<PaymentResponse>> ListAsync(Guid merchantId, ListPaymentsRequest request, CancellationToken cancellationToken)
+        {
+            var (payments, totalCount) = await _paymentRepository.GetByMerchantAsync(merchantId, request, cancellationToken);
+
+            var items = payments.Select(PaymentResponse.FromDomain).ToList();
+
+            return new PagedResponse<PaymentResponse>(items, TotalCount: totalCount, Page: request.Page, PageSize: request.PageSize);
+        }
+
 
 
     }

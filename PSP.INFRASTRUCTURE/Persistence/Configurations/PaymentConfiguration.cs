@@ -44,6 +44,17 @@ namespace PSP.INFRASTRUCTURE.Persistence.Configurations
                     .HasMaxLength(3)
                     .IsRequired();
             });
+            
+            builder.OwnsOne(x => x.AuthorizedAmount, money =>
+            {
+                money.Property(x => x.Amount)
+                    .HasColumnName("authorized_amount");
+
+                money.Property(x => x.Currency)
+                    .HasColumnName("authorized_currency")
+                    .HasMaxLength(3)
+                    .IsRequired();
+            });
 
             builder.Property(x => x.Status)
                 .HasConversion<string>()

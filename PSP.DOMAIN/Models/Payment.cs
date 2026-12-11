@@ -14,10 +14,16 @@ namespace PSP.DOMAIN.Models
         public Money CapturedAmount { get; private set; }
         public Money RefundedAmount { get; private set; } = default!;
         public string MerchantOrderId { get; private set; } = default!;
+        public CaptureMethod CaptureMethod { get; private set; }
+        public string Description { get; private set; } = string.Empty;
+        public PaymentChannel PaymentChannel { get; private set; }
+        public Money AuthorizedAmount { get; private set; }
+        
+        public DateTimeOffset ExpiresAt { get; private set; } = DateTimeOffset.UtcNow.AddHours(1);
 
         private Payment() { }
 
-        public Payment(Guid merchantId, Money amount, string merchantOrderId)
+        public Payment(Guid merchantId, Money amount, string merchantOrderId, CaptureMethod  captureMethod,PaymentChannel paymentChannel,string? description = null)
         {
             if (amount is null)
                 throw new ArgumentNullException(nameof(amount), "Tutar bilgisi eksik!");
@@ -34,6 +40,10 @@ namespace PSP.DOMAIN.Models
             CapturedAmount = new Money(0, amount.Currency);
             RefundedAmount = new Money(0, amount.Currency);
             MerchantOrderId = merchantOrderId;
+            CaptureMethod = captureMethod;
+            Description = description;
+            PaymentChannel = paymentChannel;
+            AuthorizedAmount =  new Money(0, amount.Currency);
         }
 
         public void Authorize()

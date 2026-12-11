@@ -1,7 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
+using Microsoft.AspNetCore.WebUtilities;
 using PSP.WEB.Dtos.ApiKey;
+using PSP.WEB.Dtos.Common;
 using PSP.WEB.Dtos.Merchant;
+using PSP.WEB.Dtos.Payment;
 using PSP.WEB.Models;
 
 namespace PSP.WEB.Services;
@@ -50,11 +53,27 @@ public sealed class PspApiClient
 
     public async Task<bool> RevokeApiKeyAsync(Guid keyId, CancellationToken cancellationToken)
     {
-        using var response = await _httpClient.DeleteAsync($"Merchants/me/api-keys/{keyId}",cancellationToken);
+        using var response = await _httpClient.DeleteAsync($"merchants/me/api-keys/{keyId}",cancellationToken);
         
         if(response.StatusCode == HttpStatusCode.NoContent)
             return  true;
         else
             return false;
+    }
+
+    public async Task<PagedDto<PaymentDto>> GetPaymentsAsync(int page,string? status, string? merchantOrderId,CancellationToken cancellationToken)
+    {
+        var queryParams = new Dictionary<string, string?>
+        {
+            ["page"] = page.ToString(),
+            ["status"] = status,
+            ["merchantOrderId"] = merchantOrderId
+        };
+        var url = QueryHelpers.AddQueryString("payments", queryParams);
+        using var response = await _httpClient.GetAsync(url, cancellationToken);
+
+        response.EnsureSuccessStatusCode();
+        
+        return await response.Content.ReadFromJsonAsync<PagedDto<PaymentDto>>(cancellationToken: cancellationToken) ?? throw new InvalidOperationException("Payment response is empty.");
     }
 }

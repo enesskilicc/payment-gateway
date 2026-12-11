@@ -92,5 +92,16 @@ namespace PSP.API.Controllers
 
             return Ok(response);
         }
+
+        [HttpGet]
+        public async Task<IActionResult> List([FromQuery] ListPaymentsRequest request,
+            CancellationToken cancellationToken)
+        {
+            var merchantId = User.GetMerchantId();
+
+            var response = await _paymentService.ListAsync(merchantId, request, cancellationToken);
+            
+            return Ok(response);
+        }
     }
 }

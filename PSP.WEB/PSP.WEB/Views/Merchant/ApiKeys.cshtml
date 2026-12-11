@@ -89,56 +89,46 @@
 
 <div class="row-2">
   <div class="main-col">
+    @{
+      // Aktifler ve iptal edilenler ayrı kartlarda; en son iptal edilen en üstte
+      var activeKeys = keys.Where(k => k.RevokedAt is null).ToList();
+      var revokedKeys = keys.Where(k => k.RevokedAt is not null).OrderByDescending(k => k.RevokedAt).ToList();
+    }
+
     <section class="card card-flush">
       <div class="card-head" style="padding:20px 22px">
         <div>
-          <h2 class="card-title">API Anahtarlarım</h2>
+          <h2 class="card-title">Aktif Anahtarlar <span class="badge plain success" style="margin-left:8px;vertical-align:middle">@activeKeys.Count</span></h2>
           <span class="card-sub">Tam yetkili gizli anahtarlar. Güvenlik için yalnızca ilk karakterleri gösterilir.</span>
         </div>
       </div>
 
-      @if (keys.Count == 0)
+      @if (activeKeys.Count == 0)
       {
         <div class="empty-state">
-          <strong>Henüz bir API anahtarın yok</strong>
-          <span class="card-sub">“Yeni Anahtar Oluştur” ile ilk anahtarını üretebilirsin.</span>
+          <strong>Aktif bir API anahtarın yok</strong>
+          <span class="card-sub">Entegrasyonunun çalışması için en az bir aktif anahtar gerekir. “Yeni Anahtar Oluştur” ile üretebilirsin.</span>
         </div>
       }
       else
       {
         <div class="table-wrap">
-          <table class="table">
+          <table class="table" style="min-width:0">
             <thead>
               <tr>
                 <th>Anahtar</th>
                 <th>Oluşturulma</th>
-                <th>Durum</th>
                 <th><span class="sr-only">İşlem</span></th>
               </tr>
             </thead>
             <tbody>
-              @foreach (var key in keys)
+              @foreach (var key in activeKeys)
               {
-                var isRevoked = key.RevokedAt is not null;
-                <tr class="@(isRevoked ? "is-revoked" : null)">
+                <tr>
                   <td><span class="mono">@key.Prefix…</span></td>
                   <td>@FormatDate(key.CreatedAt)</td>
-                  <td data-status-cell>
-                    @if (isRevoked)
-                    {
-                      <span class="badge neutral">İptal edildi</span>
-                      <small class="muted" style="display:block;margin-top:4px">@FormatDate(key.RevokedAt!.Value)</small>
-                    }
-                    else
-                    {
-                      <span class="badge success">Aktif</span>
-                    }
-                  </td>
                   <td>
-                    @if (!isRevoked)
-                    {
-                      <button type="button" class="btn btn-sm btn-danger-ghost" data-revoke-open data-key-id="@key.Id" data-key-prefix="@key.Prefix">İptal Et</button>
-                    }
+                    <button type="button" class="btn btn-sm btn-danger-ghost" data-revoke-open data-key-id="@key.Id" data-key-prefix="@key.Prefix">İptal Et</button>
                   </td>
                 </tr>
               }
@@ -147,6 +137,39 @@
         </div>
       }
     </section>
+
+    @if (revokedKeys.Count > 0)
+    {
+      <section class="card card-flush">
+        <div class="card-head" style="padding:20px 22px">
+          <div>
+            <h2 class="card-title">İptal Edilen Anahtarlar <span class="badge plain neutral" style="margin-left:8px;vertical-align:middle">@revokedKeys.Count</span></h2>
+            <span class="card-sub">Bu anahtarlarla gelen istekler 401 alır. Geçmiş için listede tutulur.</span>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="table" style="min-width:0">
+            <thead>
+              <tr>
+                <th>Anahtar</th>
+                <th>Oluşturulma</th>
+                <th>İptal tarihi</th>
+              </tr>
+            </thead>
+            <tbody>
+              @foreach (var key in revokedKeys)
+              {
+                <tr class="is-revoked">
+                  <td><span class="mono">@key.Prefix…</span></td>
+                  <td>@FormatDate(key.CreatedAt)</td>
+                  <td data-status-cell>@FormatDate(key.RevokedAt!.Value)</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
   </div>
 
   <div class="side-col">

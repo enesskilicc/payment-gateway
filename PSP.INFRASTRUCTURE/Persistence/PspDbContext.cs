@@ -19,6 +19,12 @@ namespace PSP.INFRASTRUCTURE.Persistence
         public DbSet<ApiKey> ApiKeys { get; set; }
         public DbSet<Payment> Payments => Set<Payment>();
         public DbSet<IdempotencyRecord> IdempotencyRecords => Set<IdempotencyRecord>();
+        public DbSet<PaymentAddress> PaymentAddresses { get; set; }
+        public DbSet<PaymentAttempt> PaymentAttempts { get; set; }
+        public DbSet<PaymentCardDetail> PaymentCardDetails { get; set; }
+        public DbSet<PaymentCustomer> PaymentCustomers { get; set; }
+        public DbSet<PaymentItem> PaymentItems { get; set; }
+        public DbSet<Transaction> Transactions { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

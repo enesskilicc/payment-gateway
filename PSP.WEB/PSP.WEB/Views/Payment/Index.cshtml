@@ -1,0 +1,87 @@
+@using System.Globalization
+@model PSP.WEB.Dtos.Common.PagedDto<PSP.WEB.Dtos.Payment.PaymentDto>
+
+@{
+    ViewBag.Title = "İşlemler";
+    Layout = "_Layout";
+}
+@functions {
+  private static readonly TimeZoneInfo Istanbul = TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul");
+
+  // API zamanları UTC gönderir; panelde Türkiye saatiyle gösteriyoruz
+  private static string FormatDate(DateTimeOffset value) =>
+    TimeZoneInfo.ConvertTime(value, Istanbul).ToString("dd.MM.yyyy HH:mm:ss", CultureInfo.InvariantCulture);
+}
+  <main class="content">
+    <header class="page-header">
+      <div class="page-title">
+        <h1>İşlemler</h1>
+        <p>Tüm ödeme denemeleri, iadeler ve iptaller</p>
+      </div>
+      <button type="button" class="btn">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 21h16"/></svg>
+        Dışa Aktar (CSV)
+      </button>
+    </header>
+
+    <section class="card card-flush">
+      <div class="table-toolbar">
+        <div class="segmented" role="group" aria-label="Durum filtresi" data-filter-group>
+          <button type="button" data-filter="all" aria-pressed="true">Tümü <span class="count">3.602</span></button>
+          <button type="button" data-filter="ok" aria-pressed="false">Başarılı <span class="count">3.418</span></button>
+          <button type="button" data-filter="fail" aria-pressed="false">Başarısız <span class="count">157</span></button>
+          <button type="button" data-filter="pend" aria-pressed="false">Beklemede <span class="count">12</span></button>
+          <button type="button" data-filter="ref" aria-pressed="false">İade <span class="count">27</span></button>
+        </div>
+        <label class="search">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <span class="sr-only">İşlem ara</span>
+        <input type="search" placeholder="Ödeme ID, e-posta, kart son 4…">
+      </label>
+        <button type="button" class="btn">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+          Filtreler
+        </button>
+      </div>
+      <div class="table-wrap">
+        <table class="table" style="min-width:900px">
+          <thead>
+            <tr><th>Ödeme ID</th><th>Müşteri</th><th>Yöntem</th><th>Taksit</th><th>Tarih</th><th>Durum</th><th>Tutar</th><th>Tashil Tutar</th><th>İade Tutar</th></tr>
+          </thead>
+          <tbody>
+           @if (Model.Items.Count > 0)
+           {
+             @foreach (var item in Model.Items)
+             {
+               <tr data-status="ok">
+                 <td><a class="id" href="transaction-detail.html">@item.MerchantOrderId</a></td>
+                 <td class="cust"><strong>Elif Kaya</strong><small>elif.kaya@ornek.com</small></td>
+                 <td>Visa •••• 4242</td>
+                 <td>Tek çekim</td>
+                 <td>@FormatDate(item.CreatedAt)</td>
+                 <td><span class="badge success">@item.Status</span></td>
+                 <td class="amount">@item.Amount</td>
+                 <td class="amount">@item.CapturedAmount</td>
+                 <td class="amount">@item.RefundedAmount</td>
+               </tr>
+             }
+           }
+           else
+           {
+             <section class="card">
+               <h2 class="card-title">Henüz ödeme yok</h2>
+               <p class="card-sub">Yapılan işlemler burada görünecek.</p>
+               @* Düzenleme sayfası hazır olunca buraya "Bilgilerini Gir" bağlantısı eklenecek *@
+             </section>
+           }
+          </tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <span><span id="shown-count">@Model.PageSize</span> işlem gösteriliyor · toplam @Model.TotalCount</span>
+        <button type="button" class="btn btn-icon" aria-label="Önceki sayfa"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <strong>1 / 361</strong>
+        <button type="button" class="btn btn-icon" aria-label="Sonraki sayfa"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg></button>
+      </div>
+    </section>
+  </main>
