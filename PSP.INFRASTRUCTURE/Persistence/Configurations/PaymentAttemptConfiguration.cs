@@ -21,5 +21,25 @@ public class PaymentAttemptConfiguration : IEntityTypeConfiguration<PaymentAttem
                 .HasMaxLength(3)
                 .IsRequired();
         });
+
+        builder.Property(x => x.PaymentMethod)
+            .HasConversion<string>()
+            .HasMaxLength(20)
+            .IsRequired();
+
+        builder.Property(x => x.Status)
+            .HasConversion<string>()
+            .HasMaxLength(20)
+            .IsRequired();
+
+        builder.Property(x => x.FailureCode).HasMaxLength(50);
+        builder.Property(x => x.FailureMessage).HasMaxLength(500);
+
+        builder.HasOne<Payment>()
+            .WithMany()
+            .HasForeignKey(x => x.PaymentId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasIndex(x => new { x.PaymentId, x.AttemptNumber }).IsUnique();
     }
 }

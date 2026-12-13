@@ -28,7 +28,7 @@ namespace PSP.APPLICATION.Payments
             var merchant = await _merchantRepository.GetByIdAsync(merchantId, cancellationToken) ?? throw new InvalidOperationException($"Doğrulanmış merchant bulunamadı: {merchantId}");
             merchant.EnsureActive();
             var money = new Money(request.Amount, request.Currency);
-            var payment = new Payment(merchant.Id, money, request.MerchantOrderId,CaptureMethod.Authomatic,PaymentChannel.Web,"");
+            var payment = new Payment(merchant.Id, money, request.MerchantOrderId,CaptureMethod.Manual,PaymentChannel.Web,request.Description);
             await _paymentRepository.AddAsync(payment, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 

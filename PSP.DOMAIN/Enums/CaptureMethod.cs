@@ -2,6 +2,6 @@ namespace PSP.DOMAIN.Enums;
 
 public enum CaptureMethod
 {
-    Authomatic,
-    Manual
+    Automatic = 1,
+    Manual = 2
 }

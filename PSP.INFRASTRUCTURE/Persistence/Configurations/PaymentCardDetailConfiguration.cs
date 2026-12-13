@@ -8,7 +8,12 @@ public class PaymentCardDetailConfiguration : IEntityTypeConfiguration<PaymentCa
 {
     public void Configure(EntityTypeBuilder<PaymentCardDetail> builder)
     {
-        builder.ToTable("payment_card_detail");
+        builder.ToTable("payment_card_details");
         builder.HasKey(x => x.Id);
+
+        builder.HasOne<PaymentAttempt>()
+            .WithOne()
+            .HasForeignKey<PaymentCardDetail>(x => x.PaymentAttemptId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

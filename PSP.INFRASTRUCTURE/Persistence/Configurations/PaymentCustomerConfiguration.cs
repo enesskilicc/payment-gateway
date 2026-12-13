@@ -10,5 +10,16 @@ public class PaymentCustomerConfiguration : IEntityTypeConfiguration<PaymentCust
     {
         builder.ToTable("payment_customers");
         builder.HasKey(p => p.Id);
+
+        builder.Property(x => x.FirstName).HasMaxLength(100).IsRequired();
+        builder.Property(x => x.LastName).HasMaxLength(100).IsRequired();
+        builder.Property(x => x.Email).HasMaxLength(254).IsRequired();
+        builder.Property(x => x.PhoneNumber).HasMaxLength(20);
+        builder.Property(x => x.IpAddress).HasMaxLength(45);
+
+        builder.HasOne<Payment>()
+            .WithOne()
+            .HasForeignKey<PaymentCustomer>(x => x.PaymentId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

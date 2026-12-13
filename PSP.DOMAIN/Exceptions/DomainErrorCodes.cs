@@ -15,6 +15,7 @@ namespace PSP.DOMAIN.Exceptions
         public const string AmountExceedsAuthorized = "amount_exceeds_authorized";
         public const string AmountExceedsRefundable = "amount_exceeds_refundable";
         public const string InvalidMerchantOrderId = "invalid_merchant_order_id";
+        public const string InvalidDescription = "invalid_description";
 
         // Payment: durum
         public const string PaymentNotAuthorizable = "payment_not_authorizable";
@@ -22,6 +23,7 @@ namespace PSP.DOMAIN.Exceptions
         public const string PaymentNotVoidable = "payment_not_voidable";
         public const string PaymentNotRefundable = "payment_not_refundable";
         public const string PaymentAlreadyProcessed = "payment_already_processed";
+        public const string PaymentExpired = "payment_expired";
         
         // Merchant
         public const string InvalidMerchantName = "invalid_merchant_name";
@@ -40,8 +42,28 @@ namespace PSP.DOMAIN.Exceptions
         public const string InvalidMerchantPostalCode = "invalid_merchant_postal_code";
         public const string InvalidMerchantCountryCode = "invalid_merchant_country_code";
         
-
         // ApiKey
         public const string ApiKeyAlreadyRevoked = "api_key_already_revoked";
+        
+        //PaymentCustomer
+        public const string InvalidFirstName = "invalid_first_name";
+        public const string InvalidLastName = "invalid_last_name";
+        public const string InvalidCustomerEmail = "invalid_customer_email";
+        public const string InvalidCustomerPhone = "invalid_customer_phone";
+        public const string InvalidCustomerIpAddress = "invalid_customer_ip_address";
+        
+        //PaymentAddress
+        public const string InvalidContactName = "invalid_contact_name";
+        public const string InvalidCustomerAddressLine = "invalid_customer_address_line";
+        public const string InvalidCustomerDistrict = "invalid_customer_district";
+        public const string InvalidCustomerState = "invalid_customer_state";
+        public const string InvalidCustomerPostalCode = "invalid_customer_postal_code";
+        public const string InvalidCustomerCity = "invalid_customer_city";
+        public const string InvalidCustomerCountryCode = "invalid_customer_country_code";
+
+        //PaymentItem
+        public const string InvalidPaymentItem = "invalid_payment_item";
+        public const string InvalidItemQuantity = "invalid_item_quantity";
+        public const string InvalidItemAmount = "invalid_item_amount";
     }
 }

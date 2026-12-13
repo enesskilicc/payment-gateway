@@ -11,6 +11,7 @@ namespace PSP.INFRASTRUCTURE.Persistence.Configurations
             builder.ToTable("payments");
             builder.HasKey(x => x.Id);
             builder.HasIndex(x => new { x.MerchantId, x.MerchantOrderId });
+            builder.HasIndex(x => new { x.MerchantId, x.CreatedAt });
 
             builder.OwnsOne(x => x.Amount, money =>
             {
@@ -72,6 +73,18 @@ namespace PSP.INFRASTRUCTURE.Persistence.Configurations
                 .IsRequired();
 
             builder.Ignore(x => x.RemainingRefundable);
+
+            builder.Property(x => x.Description).HasMaxLength(255);
+            
+            builder.Property(x => x.PaymentChannel)
+                .HasConversion<string>()
+                .HasMaxLength(20)
+                .IsRequired();
+            
+            builder.Property(x => x.CaptureMethod)
+                .HasConversion<string>()
+                .HasMaxLength(20)
+                .IsRequired();
         }
     }
 }

@@ -231,8 +231,10 @@ namespace PSP.INFRASTRUCTURE.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
-                    b.Property<int>("CaptureMethod")
-                        .HasColumnType("integer")
+                    b.Property<string>("CaptureMethod")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
                         .HasColumnName("capture_method");
 
                     b.Property<DateTimeOffset>("CreatedAt")
@@ -240,8 +242,8 @@ namespace PSP.INFRASTRUCTURE.Migrations
                         .HasColumnName("created_at");
 
                     b.Property<string>("Description")
-                        .IsRequired()
-                        .HasColumnType("text")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
                         .HasColumnName("description");
 
                     b.Property<DateTimeOffset>("ExpiresAt")
@@ -258,8 +260,10 @@ namespace PSP.INFRASTRUCTURE.Migrations
                         .HasColumnType("character varying(50)")
                         .HasColumnName("merchant_order_id");
 
-                    b.Property<int>("PaymentChannel")
-                        .HasColumnType("integer")
+                    b.Property<string>("PaymentChannel")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
                         .HasColumnName("payment_channel");
 
                     b.Property<string>("Status")
@@ -270,6 +274,9 @@ namespace PSP.INFRASTRUCTURE.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_payments");
+
+                    b.HasIndex("MerchantId", "CreatedAt")
+                        .HasDatabaseName("ix_payments_merchant_id_created_at");
 
                     b.HasIndex("MerchantId", "MerchantOrderId")
                         .HasDatabaseName("ix_payments_merchant_id_merchant_order_id");
@@ -285,31 +292,43 @@ namespace PSP.INFRASTRUCTURE.Migrations
                         .HasColumnName("id");
 
                     b.Property<string>("AddressLine1")
-                        .HasColumnType("text")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
                         .HasColumnName("address_line1");
 
                     b.Property<string>("AddressLine2")
-                        .HasColumnType("text")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
                         .HasColumnName("address_line2");
 
-                    b.Property<int>("AddressType")
-                        .HasColumnType("integer")
+                    b.Property<string>("AddressType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
                         .HasColumnName("address_type");
 
                     b.Property<string>("City")
-                        .HasColumnType("text")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
                         .HasColumnName("city");
 
                     b.Property<string>("ContactName")
-                        .HasColumnType("text")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
                         .HasColumnName("contact_name");
 
                     b.Property<string>("CountryCode")
-                        .HasColumnType("text")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)")
                         .HasColumnName("country_code");
 
                     b.Property<string>("District")
-                        .HasColumnType("text")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
                         .HasColumnName("district");
 
                     b.Property<Guid>("PaymentId")
@@ -317,19 +336,26 @@ namespace PSP.INFRASTRUCTURE.Migrations
                         .HasColumnName("payment_id");
 
                     b.Property<string>("PhoneNumber")
-                        .HasColumnType("text")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
                         .HasColumnName("phone_number");
 
                     b.Property<string>("PostalCode")
-                        .HasColumnType("text")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
                         .HasColumnName("postal_code");
 
                     b.Property<string>("State")
-                        .HasColumnType("text")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
                         .HasColumnName("state");
 
                     b.HasKey("Id")
                         .HasName("pk_payment_addresses");
+
+                    b.HasIndex("PaymentId", "AddressType")
+                        .IsUnique()
+                        .HasDatabaseName("ix_payment_addresses_payment_id_address_type");
 
                     b.ToTable("payment_addresses", (string)null);
                 });
@@ -345,7 +371,7 @@ namespace PSP.INFRASTRUCTURE.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("attempt_number");
 
-                    b.Property<DateTimeOffset>("CompletedAt")
+                    b.Property<DateTimeOffset?>("CompletedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("completed_at");
 
@@ -354,38 +380,45 @@ namespace PSP.INFRASTRUCTURE.Migrations
                         .HasColumnName("created_at");
 
                     b.Property<string>("FailureCode")
-                        .IsRequired()
-                        .HasColumnType("text")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("failure_code");
 
                     b.Property<string>("FailureMessage")
-                        .IsRequired()
-                        .HasColumnType("text")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
                         .HasColumnName("failure_message");
 
                     b.Property<Guid>("PaymentId")
                         .HasColumnType("uuid")
                         .HasColumnName("payment_id");
 
-                    b.Property<int>("PaymentMethod")
-                        .HasColumnType("integer")
+                    b.Property<string>("PaymentMethod")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
                         .HasColumnName("payment_method");
 
-                    b.Property<Guid>("ProviderId")
+                    b.Property<Guid?>("ProviderId")
                         .HasColumnType("uuid")
                         .HasColumnName("provider_id");
 
                     b.Property<string>("Status")
                         .IsRequired()
-                        .HasColumnType("text")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
                         .HasColumnName("status");
 
-                    b.Property<Guid>("VirtualPosId")
+                    b.Property<Guid?>("VirtualPosId")
                         .HasColumnType("uuid")
                         .HasColumnName("virtual_pos_id");
 
                     b.HasKey("Id")
                         .HasName("pk_payment_attempts");
+
+                    b.HasIndex("PaymentId", "AttemptNumber")
+                        .IsUnique()
+                        .HasDatabaseName("ix_payment_attempts_payment_id_attempt_number");
 
                     b.ToTable("payment_attempts", (string)null);
                 });
@@ -454,9 +487,13 @@ namespace PSP.INFRASTRUCTURE.Migrations
                         .HasColumnName("payment_attempt_id");
 
                     b.HasKey("Id")
-                        .HasName("pk_payment_card_detail");
+                        .HasName("pk_payment_card_details");
 
-                    b.ToTable("payment_card_detail", (string)null);
+                    b.HasIndex("PaymentAttemptId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_payment_card_details_payment_attempt_id");
+
+                    b.ToTable("payment_card_details", (string)null);
                 });
 
             modelBuilder.Entity("PSP.DOMAIN.Models.PaymentCustomer", b =>
@@ -472,39 +509,42 @@ namespace PSP.INFRASTRUCTURE.Migrations
 
                     b.Property<string>("Email")
                         .IsRequired()
-                        .HasColumnType("text")
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)")
                         .HasColumnName("email");
 
                     b.Property<string>("FirstName")
                         .IsRequired()
-                        .HasColumnType("text")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
                         .HasColumnName("first_name");
 
                     b.Property<string>("IpAddress")
-                        .IsRequired()
-                        .HasColumnType("text")
+                        .HasMaxLength(45)
+                        .HasColumnType("character varying(45)")
                         .HasColumnName("ip_address");
 
                     b.Property<string>("LastName")
                         .IsRequired()
-                        .HasColumnType("text")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
                         .HasColumnName("last_name");
-
-                    b.Property<Guid>("MerchantId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("merchant_id");
 
                     b.Property<Guid>("PaymentId")
                         .HasColumnType("uuid")
                         .HasColumnName("payment_id");
 
                     b.Property<string>("PhoneNumber")
-                        .IsRequired()
-                        .HasColumnType("text")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
                         .HasColumnName("phone_number");
 
                     b.HasKey("Id")
                         .HasName("pk_payment_customers");
+
+                    b.HasIndex("PaymentId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_payment_customers_payment_id");
 
                     b.ToTable("payment_customers", (string)null);
                 });
@@ -517,27 +557,31 @@ namespace PSP.INFRASTRUCTURE.Migrations
                         .HasColumnName("id");
 
                     b.Property<string>("Category")
-                        .IsRequired()
-                        .HasColumnType("text")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
                         .HasColumnName("category");
 
                     b.Property<string>("Description")
-                        .IsRequired()
-                        .HasColumnType("text")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
                         .HasColumnName("description");
 
-                    b.Property<int>("ItemType")
-                        .HasColumnType("integer")
+                    b.Property<string>("ItemType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
                         .HasColumnName("item_type");
 
                     b.Property<string>("MerchantItemId")
                         .IsRequired()
-                        .HasColumnType("text")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("merchant_item_id");
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("text")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
                         .HasColumnName("name");
 
                     b.Property<Guid>("PaymentId")
@@ -551,6 +595,9 @@ namespace PSP.INFRASTRUCTURE.Migrations
                     b.HasKey("Id")
                         .HasName("pk_payment_items");
 
+                    b.HasIndex("PaymentId")
+                        .HasDatabaseName("ix_payment_items_payment_id");
+
                     b.ToTable("payment_items", (string)null);
                 });
 
@@ -562,11 +609,11 @@ namespace PSP.INFRASTRUCTURE.Migrations
                         .HasColumnName("id");
 
                     b.Property<string>("AuthCode")
-                        .IsRequired()
-                        .HasColumnType("text")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
                         .HasColumnName("auth_code");
 
-                    b.Property<DateTimeOffset>("CompletedAt")
+                    b.Property<DateTimeOffset?>("CompletedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("completed_at");
 
@@ -574,56 +621,64 @@ namespace PSP.INFRASTRUCTURE.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
-                    b.Property<Guid>("PaymenTransactionId")
+                    b.Property<Guid?>("ParentTransactionId")
                         .HasColumnType("uuid")
-                        .HasColumnName("paymen_transaction_id");
+                        .HasColumnName("parent_transaction_id");
 
                     b.Property<Guid>("PaymentAttemptId")
                         .HasColumnType("uuid")
                         .HasColumnName("payment_attempt_id");
 
                     b.Property<string>("ProviderReference")
-                        .IsRequired()
-                        .HasColumnType("text")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
                         .HasColumnName("provider_reference");
 
                     b.Property<string>("ProviderTransactionId")
-                        .IsRequired()
-                        .HasColumnType("text")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
                         .HasColumnName("provider_transaction_id");
 
                     b.Property<string>("ResponseCode")
-                        .IsRequired()
-                        .HasColumnType("text")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("response_code");
 
                     b.Property<string>("ResponseMessage")
-                        .IsRequired()
-                        .HasColumnType("text")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
                         .HasColumnName("response_message");
 
                     b.Property<string>("Rrn")
-                        .IsRequired()
-                        .HasColumnType("text")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("rrn");
 
                     b.Property<string>("Stan")
-                        .IsRequired()
-                        .HasColumnType("text")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
                         .HasColumnName("stan");
 
                     b.Property<string>("Status")
                         .IsRequired()
-                        .HasColumnType("text")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
                         .HasColumnName("status");
 
                     b.Property<string>("TransactionType")
                         .IsRequired()
-                        .HasColumnType("text")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
                         .HasColumnName("transaction_type");
 
                     b.HasKey("Id")
                         .HasName("pk_transactions");
+
+                    b.HasIndex("ParentTransactionId")
+                        .HasDatabaseName("ix_transactions_parent_transaction_id");
+
+                    b.HasIndex("PaymentAttemptId")
+                        .HasDatabaseName("ix_transactions_payment_attempt_id");
 
                     b.ToTable("transactions", (string)null);
                 });
@@ -770,8 +825,25 @@ namespace PSP.INFRASTRUCTURE.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("PSP.DOMAIN.Models.PaymentAddress", b =>
+                {
+                    b.HasOne("PSP.DOMAIN.Models.Payment", null)
+                        .WithMany()
+                        .HasForeignKey("PaymentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_payment_addresses_payments_payment_id");
+                });
+
             modelBuilder.Entity("PSP.DOMAIN.Models.PaymentAttempt", b =>
                 {
+                    b.HasOne("PSP.DOMAIN.Models.Payment", null)
+                        .WithMany()
+                        .HasForeignKey("PaymentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_payment_attempts_payments_payment_id");
+
                     b.OwnsOne("PSP.DOMAIN.Models.Money", "RequestedAmount", b1 =>
                         {
                             b1.Property<Guid>("PaymentAttemptId")
@@ -801,8 +873,35 @@ namespace PSP.INFRASTRUCTURE.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("PSP.DOMAIN.Models.PaymentCardDetail", b =>
+                {
+                    b.HasOne("PSP.DOMAIN.Models.PaymentAttempt", null)
+                        .WithOne()
+                        .HasForeignKey("PSP.DOMAIN.Models.PaymentCardDetail", "PaymentAttemptId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_payment_card_details_payment_attempts_payment_attempt_id");
+                });
+
+            modelBuilder.Entity("PSP.DOMAIN.Models.PaymentCustomer", b =>
+                {
+                    b.HasOne("PSP.DOMAIN.Models.Payment", null)
+                        .WithOne()
+                        .HasForeignKey("PSP.DOMAIN.Models.PaymentCustomer", "PaymentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_payment_customers_payments_payment_id");
+                });
+
             modelBuilder.Entity("PSP.DOMAIN.Models.PaymentItem", b =>
                 {
+                    b.HasOne("PSP.DOMAIN.Models.Payment", null)
+                        .WithMany()
+                        .HasForeignKey("PaymentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_payment_items_payments_payment_id");
+
                     b.OwnsOne("PSP.DOMAIN.Models.Money", "DiscountAmount", b1 =>
                         {
                             b1.Property<Guid>("PaymentItemId")
@@ -918,6 +1017,19 @@ namespace PSP.INFRASTRUCTURE.Migrations
 
             modelBuilder.Entity("PSP.DOMAIN.Models.Transaction", b =>
                 {
+                    b.HasOne("PSP.DOMAIN.Models.Transaction", null)
+                        .WithMany()
+                        .HasForeignKey("ParentTransactionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_transactions_transactions_parent_transaction_id");
+
+                    b.HasOne("PSP.DOMAIN.Models.PaymentAttempt", null)
+                        .WithMany()
+                        .HasForeignKey("PaymentAttemptId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_transactions_payment_attempts_payment_attempt_id");
+
                     b.OwnsOne("PSP.DOMAIN.Models.Money", "Amount", b1 =>
                         {
                             b1.Property<Guid>("TransactionId")

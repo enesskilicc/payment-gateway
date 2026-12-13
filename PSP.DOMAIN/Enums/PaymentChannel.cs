@@ -2,6 +2,6 @@ namespace PSP.DOMAIN.Enums;
 
 public enum PaymentChannel
 {
-    Web,
-    Mobile
+    Web = 1,
+    Mobile = 2
 }

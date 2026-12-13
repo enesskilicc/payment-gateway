@@ -8,32 +8,46 @@ public class PaymentAttempt
     public Guid PaymentId { get; private set; }
     public int AttemptNumber { get; private set; }
     public PaymentMethod PaymentMethod { get; private set; }
-    public Guid ProviderId { get; private set; }
-    public Guid VirtualPosId { get; private set; }
-    public string Status { get; private set; }
+    public Guid? ProviderId { get; private set; }
+    public Guid? VirtualPosId { get; private set; }
+    public PaymentAttemptStatus Status { get; private set; }
     public Money RequestedAmount { get; private set; }
-    public string FailureCode { get; private set; }
-    public string FailureMessage { get; private set; }
+    public string? FailureCode { get; private set; }
+    public string? FailureMessage { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; }
-    public DateTimeOffset CompletedAt { get; private set; }
+    public DateTimeOffset? CompletedAt { get; private set; }
 
     private PaymentAttempt() { }
 
-    public PaymentAttempt(Guid paymentId, int attemptNumber, PaymentMethod paymentMethod, Guid providerId,
-        Guid virtualPosId, string status, Money requestedAmount, string failureCode,
-        string failureMessage)
+    public PaymentAttempt(Guid paymentId, int attemptNumber, PaymentMethod paymentMethod, Money requestedAmount)
     {
         Id = Guid.NewGuid();
         PaymentId = paymentId;
         AttemptNumber = attemptNumber;
         PaymentMethod = paymentMethod;
         RequestedAmount = requestedAmount;
-        ProviderId = providerId;
-        VirtualPosId = virtualPosId;
-        Status = status;
-        RequestedAmount = requestedAmount;
-        FailureCode = failureCode;
-        FailureMessage = failureMessage;
+        Status = PaymentAttemptStatus.Pending;
         CreatedAt = DateTimeOffset.UtcNow;
+    }
+
+
+    public void Succeed()
+    {
+        if (Status != PaymentAttemptStatus.Pending)
+            throw new InvalidOperationException("Payment attempt status is invalid.");
+        
+        Status = PaymentAttemptStatus.Succeeded;
+        CompletedAt =  DateTimeOffset.UtcNow;
+    }
+
+    public void Fail(string code,string message)
+    {
+        if (Status != PaymentAttemptStatus.Pending)
+            throw new InvalidOperationException("Payment attempt status is invalid.");
+        
+        Status = PaymentAttemptStatus.Failed;
+        CompletedAt =  DateTimeOffset.UtcNow;
+        FailureCode = code;
+        FailureMessage = message;
     }
 }

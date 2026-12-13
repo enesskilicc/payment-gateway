@@ -2,7 +2,6 @@ namespace PSP.DOMAIN.Enums;
 
 public enum PaymentMethod
 {
-    Card,
-    Wallet,
-    Iban
+    Card = 1,
+    Wallet = 2
 }

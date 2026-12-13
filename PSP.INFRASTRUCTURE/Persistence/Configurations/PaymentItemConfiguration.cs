@@ -54,5 +54,20 @@ public class PaymentItemConfiguration : IEntityTypeConfiguration<PaymentItem>
                 .HasMaxLength(3)
                 .IsRequired();
         });
+        
+        builder.Property(x => x.ItemType)
+            .HasConversion<string>()
+            .HasMaxLength(20)
+            .IsRequired();
+
+        builder.Property(x => x.MerchantItemId).HasMaxLength(50).IsRequired();
+        builder.Property(x => x.Name).HasMaxLength(200).IsRequired();
+        builder.Property(x => x.Description).HasMaxLength(500);
+        builder.Property(x => x.Category).HasMaxLength(100);
+
+        builder.HasOne<Payment>()
+            .WithMany()
+            .HasForeignKey(x => x.PaymentId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

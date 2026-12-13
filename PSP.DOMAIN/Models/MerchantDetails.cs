@@ -36,29 +36,30 @@ public partial class MerchantDetails
     public void Update(string legalName, string email, string phone, string mcc,
         string addressLine, string district, string city, string postalCode, string countryCode)
     {
-        string cleanLegalName = Required(legalName, 200, DomainErrorCodes.InvalidMerchantLegalName,
+        string cleanLegalName = Guard.Required(legalName, 200, DomainErrorCodes.InvalidMerchantLegalName,
             "Ticari unvan boş olamaz ve en fazla 200 karakter olabilir.");
 
-        string cleanEmail = Required(email, 254, DomainErrorCodes.InvalidMerchantEmail,
+        string cleanEmail = Guard.Required(email, 254, DomainErrorCodes.InvalidMerchantEmail,
             "Email boş olamaz ve en fazla 254 karakter olabilir.");
 
         string cleanPhone = VerifyPhone(phone);
 
         string cleanMcc = VerifyMcc(mcc);
 
-        string cleanAddressLine = Required(addressLine, 500, DomainErrorCodes.InvalidMerchantAddressLine,
+        string cleanAddressLine = Guard.Required(addressLine, 500, DomainErrorCodes.InvalidMerchantAddressLine,
             "Adres boş olamaz ve en fazla 500 karakter olabilir.");
 
-        string cleanDistrict = Required(district, 100, DomainErrorCodes.InvalidMerchantDistrict,
+        string cleanDistrict = Guard.Required(district, 100, DomainErrorCodes.InvalidMerchantDistrict,
             "İlçe boş olamaz ve en fazla 100 karakter olabilir.");
 
-        string cleanCity = Required(city, 100, DomainErrorCodes.InvalidMerchantCity,
+        string cleanCity = Guard.Required(city, 100, DomainErrorCodes.InvalidMerchantCity,
             "İl boş olamaz ve en fazla 100 karakter olabilir.");
 
-        string cleanPostalCode = Required(postalCode, 10, DomainErrorCodes.InvalidMerchantPostalCode,
+        string cleanPostalCode = Guard.Required(postalCode, 10, DomainErrorCodes.InvalidMerchantPostalCode,
             "Posta kodu boş olamaz ve en fazla 10 karakter olabilir.");
 
-        string cleanCountryCode = VerifyCountryCode(countryCode);
+        string cleanCountryCode = Guard.CountryCode(countryCode, DomainErrorCodes.InvalidMerchantCountryCode,
+            "Merchant ülke kodu geçersiz!");
 
 
         LegalName = cleanLegalName;
@@ -91,24 +92,6 @@ public partial class MerchantDetails
         return trimmedMcc;
     }
 
-    [GeneratedRegex(@"^[A-Z]{2}$")]
-    private static partial Regex CountryCodeRegex();
-
-    private static string VerifyCountryCode(string countryCode)
-    {
-        if (string.IsNullOrWhiteSpace(countryCode))
-            throw new DomainValidationException(DomainErrorCodes.InvalidMerchantCountryCode,
-                "Merchant ülke kodu geçersiz!");
-
-        var trimmedCountryCode = countryCode.Trim().ToUpperInvariant();
-
-        if (!CountryCodeRegex().IsMatch(trimmedCountryCode))
-            throw new DomainValidationException(DomainErrorCodes.InvalidMerchantCountryCode,
-                "Merchant ülke kodu geçersiz!");
-
-        return trimmedCountryCode;
-    }
-
     [GeneratedRegex(@"^\+[0-9]{8,15}$")]
     private static partial Regex PhoneRegex();
 
@@ -127,18 +110,5 @@ public partial class MerchantDetails
         return trimmedPhone;
     }
 
-    private static string Required(string value, int maxLength, string errorCode, string errorMessage)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-            throw new DomainValidationException(errorCode,
-                errorMessage);
-
-        var trimmedValue = value.Trim();
-
-        if (trimmedValue.Length > maxLength)
-            throw new DomainValidationException(errorCode,
-                errorMessage);
-
-        return trimmedValue;
-    }
+    
 }

@@ -15,11 +15,11 @@ namespace PSP.DOMAIN.Models
         public Money RefundedAmount { get; private set; } = default!;
         public string MerchantOrderId { get; private set; } = default!;
         public CaptureMethod CaptureMethod { get; private set; }
-        public string Description { get; private set; } = string.Empty;
+        public string? Description { get; private set; }
         public PaymentChannel PaymentChannel { get; private set; }
         public Money AuthorizedAmount { get; private set; }
         
-        public DateTimeOffset ExpiresAt { get; private set; } = DateTimeOffset.UtcNow.AddHours(1);
+        public DateTimeOffset ExpiresAt { get; private set; }
 
         private Payment() { }
 
@@ -31,6 +31,8 @@ namespace PSP.DOMAIN.Models
                 throw new DomainValidationException(DomainErrorCodes.InvalidAmount, "Tutar bilgisi hatalı!");
 
             VerifyMerchantOrderId(merchantOrderId);
+            
+            var cleanDescription = Guard.Optional(description,255,DomainErrorCodes.InvalidDescription,"Açıklama metni en fazla 255 karakter olabilir!");
 
             Id = Guid.NewGuid();
             MerchantId = merchantId;
@@ -41,9 +43,10 @@ namespace PSP.DOMAIN.Models
             RefundedAmount = new Money(0, amount.Currency);
             MerchantOrderId = merchantOrderId;
             CaptureMethod = captureMethod;
-            Description = description;
+            Description = cleanDescription;
             PaymentChannel = paymentChannel;
             AuthorizedAmount =  new Money(0, amount.Currency);
+            ExpiresAt = CreatedAt.AddHours(1);
         }
 
         public void Authorize()
@@ -51,6 +54,7 @@ namespace PSP.DOMAIN.Models
             if (Status != PaymentStatus.Pending)
                 throw new DomainConflictException(DomainErrorCodes.PaymentNotAuthorizable, "İşlem otorizasyon için uygun değil!");
 
+            AuthorizedAmount = Amount;
             Status = PaymentStatus.Authorized;
         }
 
@@ -95,6 +99,10 @@ namespace PSP.DOMAIN.Models
         {
             if (Status != PaymentStatus.Pending)
                 throw new DomainConflictException(DomainErrorCodes.PaymentNotAuthorizable, "Onaya uygun olmayan işlem!");
+
+            if (ExpiresAt < DateTimeOffset.UtcNow)
+                throw new DomainConflictException(DomainErrorCodes.PaymentExpired, "Ödeme süresi dolmuş!");
+
         }
 
         [GeneratedRegex(@"^[A-Za-z0-9]+([-_.\/#][A-Za-z0-9]+)*$")]

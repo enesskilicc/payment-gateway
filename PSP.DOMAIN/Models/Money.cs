@@ -35,6 +35,11 @@ namespace PSP.DOMAIN.Models
             return new Money(checked(Amount - other.Amount), Currency);
         }
 
+        public Money Multiply(int quantity)
+        {
+            return new Money(checked(Amount * quantity), Currency);
+        }
+
         public bool IsGreaterThan(Money other)
         {
             if (Currency != other.Currency)

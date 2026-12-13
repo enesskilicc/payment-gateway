@@ -2,6 +2,6 @@ namespace PSP.DOMAIN.Enums;
 
 public enum AddressType
 {
-    Billing,
-    Shipping
+    Billing = 1,
+    Shipping = 2
 }
