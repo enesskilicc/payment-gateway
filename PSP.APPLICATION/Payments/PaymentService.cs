@@ -15,7 +15,8 @@ namespace PSP.APPLICATION.Payments
         private readonly IMerchantRepository _merchantRepository;
         private readonly IPaymentProcessor _paymentProcessor;
 
-        public PaymentService(IPaymentRepository paymentRepository, IUnitOfWork unitOfWork, IMerchantRepository merchantRepository, IPaymentProcessor paymentProcessor)
+        public PaymentService(IPaymentRepository paymentRepository, IUnitOfWork unitOfWork,
+            IMerchantRepository merchantRepository, IPaymentProcessor paymentProcessor)
         {
             _paymentRepository = paymentRepository;
             _unitOfWork = unitOfWork;
@@ -23,12 +24,47 @@ namespace PSP.APPLICATION.Payments
             _paymentProcessor = paymentProcessor;
         }
 
-        public async Task<PaymentResponse> CreateAsync(Guid merchantId, CreatePaymentRequest request, CancellationToken cancellationToken)
+        public async Task<PaymentResponse> CreateAsync(Guid merchantId, CreatePaymentRequest request,
+            CancellationToken cancellationToken)
         {
-            var merchant = await _merchantRepository.GetByIdAsync(merchantId, cancellationToken) ?? throw new InvalidOperationException($"Doğrulanmış merchant bulunamadı: {merchantId}");
+            var merchant = await _merchantRepository.GetByIdAsync(merchantId, cancellationToken) ??
+                           throw new InvalidOperationException($"Doğrulanmış merchant bulunamadı: {merchantId}");
             merchant.EnsureActive();
             var money = new Money(request.Amount, request.Currency);
-            var payment = new Payment(merchant.Id, money, request.MerchantOrderId,CaptureMethod.Manual,PaymentChannel.Web,request.Description);
+            var payment = new Payment(merchant.Id, money, request.MerchantOrderId, CaptureMethod.Manual,
+                PaymentChannel.Web, request.Description);
+            
+            foreach (var item in request.BasketItems)
+            {
+                payment.AddItem(new PaymentItem(
+                    payment.Id,
+                    item.ItemId,
+                    item.Name,
+                    null,
+                    null,
+                    item.ItemType!.Value,
+                    item.Quantity,
+                    new Money(item.UnitPrice, request.Currency),
+                    new Money(0, request.Currency),
+                    new Money(0, request.Currency)));
+            }
+            
+            payment.AddAddress(CreateAddress(payment.Id, AddressType.Billing, request.BillingAddress));
+
+            if (request.ShippingAddress is not null)
+            {
+                payment.AddAddress(CreateAddress(payment.Id, AddressType.Shipping, request.ShippingAddress));
+            }
+            
+
+            payment.SetCustomer(new PaymentCustomer(
+                payment.Id,
+                request.Customer.FirstName,
+                request.Customer.LastName,
+                request.Customer.Email,
+                request.Customer.PhoneNumber,
+                request.Customer.IpAddress
+                ));
             await _paymentRepository.AddAsync(payment, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
@@ -48,7 +84,8 @@ namespace PSP.APPLICATION.Payments
 
         public async Task<PaymentResponse?> ConfirmAsync(Guid id, Guid merchantId, CancellationToken cancellationToken)
         {
-            var merchant = await _merchantRepository.GetByIdAsync(merchantId, cancellationToken) ?? throw new InvalidOperationException($"Doğrulanmış merchant bulunamadı: {merchantId}");
+            var merchant = await _merchantRepository.GetByIdAsync(merchantId, cancellationToken) ??
+                           throw new InvalidOperationException($"Doğrulanmış merchant bulunamadı: {merchantId}");
 
 
             merchant.EnsureActive();
@@ -74,14 +111,15 @@ namespace PSP.APPLICATION.Payments
         }
 
 
-        public async Task<PaymentResponse?> CaptureAsync(Guid id, Guid merchantId, CapturePaymentRequest request, CancellationToken cancellationToken)
+        public async Task<PaymentResponse?> CaptureAsync(Guid id, Guid merchantId, CapturePaymentRequest request,
+            CancellationToken cancellationToken)
         {
-            
-            var merchant = await _merchantRepository.GetByIdAsync(merchantId,cancellationToken) ?? throw new InvalidOperationException($"Doğrulanmış merchant bulunamadı: {merchantId}");
+            var merchant = await _merchantRepository.GetByIdAsync(merchantId, cancellationToken) ??
+                           throw new InvalidOperationException($"Doğrulanmış merchant bulunamadı: {merchantId}");
 
             merchant.EnsureActive();
 
-            var payment = await _paymentRepository.GetByIdAsync(id,merchantId,cancellationToken);
+            var payment = await _paymentRepository.GetByIdAsync(id, merchantId, cancellationToken);
             if (payment is null)
                 return null;
 
@@ -90,12 +128,12 @@ namespace PSP.APPLICATION.Payments
                 captureAmount = payment.Amount;
 
             else
-                captureAmount = new Money(request.Amount.Value,payment.Amount.Currency);
+                captureAmount = new Money(request.Amount.Value, payment.Amount.Currency);
 
 
             payment.EnsureCapturable(captureAmount);
 
-            var captureResult = await _paymentProcessor.CaptureAsync(payment,captureAmount,cancellationToken);
+            var captureResult = await _paymentProcessor.CaptureAsync(payment, captureAmount, cancellationToken);
 
             if (captureResult.Approved)
                 payment.Capture(captureAmount);
@@ -105,9 +143,10 @@ namespace PSP.APPLICATION.Payments
             return PaymentResponse.FromDomain(payment);
         }
 
-        public async Task<PaymentResponse?> VoidAsync(Guid id,Guid merchantId,CancellationToken cancellationToken)
+        public async Task<PaymentResponse?> VoidAsync(Guid id, Guid merchantId, CancellationToken cancellationToken)
         {
-            var merchant = await _merchantRepository.GetByIdAsync(merchantId, cancellationToken) ?? throw new InvalidOperationException($"Doğrulanmış merchant bulunamadı: {merchantId}");
+            var merchant = await _merchantRepository.GetByIdAsync(merchantId, cancellationToken) ??
+                           throw new InvalidOperationException($"Doğrulanmış merchant bulunamadı: {merchantId}");
 
             var payment = await _paymentRepository.GetByIdAsync(id, merchantId, cancellationToken);
             if (payment is null)
@@ -115,7 +154,7 @@ namespace PSP.APPLICATION.Payments
 
             payment.EnsureVoidable();
 
-            var voidResult = await _paymentProcessor.VoidAsync(payment,cancellationToken);
+            var voidResult = await _paymentProcessor.VoidAsync(payment, cancellationToken);
 
             if (voidResult.Approved)
                 payment.Void();
@@ -126,9 +165,11 @@ namespace PSP.APPLICATION.Payments
         }
 
 
-        public async Task<PaymentResponse?> RefundAsync(Guid id,Guid merchantId,CreateRefundRequest request, CancellationToken cancellationToken)
+        public async Task<PaymentResponse?> RefundAsync(Guid id, Guid merchantId, CreateRefundRequest request,
+            CancellationToken cancellationToken)
         {
-            var merchant = await _merchantRepository.GetByIdAsync(merchantId, cancellationToken) ?? throw new InvalidOperationException($"Doğrulanmış merchant bulunamadı: {merchantId}");
+            var merchant = await _merchantRepository.GetByIdAsync(merchantId, cancellationToken) ??
+                           throw new InvalidOperationException($"Doğrulanmış merchant bulunamadı: {merchantId}");
 
             Money refundAmount;
             var payment = await _paymentRepository.GetByIdAsync(id, merchantId, cancellationToken);
@@ -142,7 +183,7 @@ namespace PSP.APPLICATION.Payments
 
             payment.EnsureRefundable(refundAmount);
 
-            var refundResult = await _paymentProcessor.RefundAsync(payment,refundAmount,cancellationToken);
+            var refundResult = await _paymentProcessor.RefundAsync(payment, refundAmount, cancellationToken);
 
             if (refundResult.Approved)
                 payment.Refund(refundAmount);
@@ -151,17 +192,34 @@ namespace PSP.APPLICATION.Payments
 
             return PaymentResponse.FromDomain(payment);
         }
-        
-        public async Task<PagedResponse<PaymentResponse>> ListAsync(Guid merchantId, ListPaymentsRequest request, CancellationToken cancellationToken)
+
+        public async Task<PagedResponse<PaymentResponse>> ListAsync(Guid merchantId, ListPaymentsRequest request,
+            CancellationToken cancellationToken)
         {
-            var (payments, totalCount) = await _paymentRepository.GetByMerchantAsync(merchantId, request, cancellationToken);
+            var (payments, totalCount) =
+                await _paymentRepository.GetByMerchantAsync(merchantId, request, cancellationToken);
 
             var items = payments.Select(PaymentResponse.FromDomain).ToList();
 
-            return new PagedResponse<PaymentResponse>(items, TotalCount: totalCount, Page: request.Page, PageSize: request.PageSize);
+            return new PagedResponse<PaymentResponse>(items, TotalCount: totalCount, Page: request.Page,
+                PageSize: request.PageSize);
         }
-
-
+        
+        private static PaymentAddress CreateAddress(Guid paymentId, AddressType addressType, PaymentAddressRequest address)
+        {
+            return new PaymentAddress(
+                paymentId,
+                addressType,
+                address.ContactName,
+                address.PhoneNumber,
+                address.AddressLine1,
+                address.AddressLine2,
+                address.District,
+                address.City,
+                address.State,
+                address.CountryCode,
+                address.PostalCode);
+        }
 
     }
 }

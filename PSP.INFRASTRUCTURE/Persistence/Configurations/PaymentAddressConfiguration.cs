@@ -27,7 +27,7 @@ public class PaymentAddressConfiguration : IEntityTypeConfiguration<PaymentAddre
         builder.Property(x => x.PostalCode).HasMaxLength(10);
 
         builder.HasOne<Payment>()
-            .WithMany()
+            .WithMany(x=>x.Addresses)
             .HasForeignKey(x => x.PaymentId)
             .OnDelete(DeleteBehavior.Restrict);
 

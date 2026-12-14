@@ -461,7 +461,7 @@ tr.is-revoked td[data-status-cell] { opacity: 1; }
 .step { display: flex; align-items: flex-start; gap: 12px; padding: 14px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--row-line); transition: background-color .3s ease, border-color .3s ease; }
 .step > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .step strong { font-size: 14px; font-weight: 600; }
-.step small { font-size: 12px; color: var(--muted); }
+.step small { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
 .step-mark { width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; background: var(--surface); border: 1px solid var(--border); color: var(--muted); transition: all .3s ease; }
 .step.done .step-mark { background: var(--success-bg); border-color: transparent; color: var(--success); }
 .step.current { background: var(--accent-soft); border-color: var(--accent-soft-2); }
@@ -506,3 +506,44 @@ tr.is-revoked td[data-status-cell] { opacity: 1; }
 .inline-result.ok { background: var(--success-bg); color: var(--success); }
 .inline-result.wait { background: var(--bg); color: var(--text-2); }
 .doc-icon.sdk { font-size: 11px; font-weight: 700; color: var(--accent-hover); background: var(--accent-soft); border-color: transparent; }
+
+/* ---------- Test Ödemesi ---------- */
+.inline-result.bad { background: var(--danger-bg); color: var(--danger); }
+.basket { display: flex; flex-direction: column; gap: 14px; }
+.basket-row { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.2fr) minmax(0, .8fr) minmax(0, 1.2fr) 44px; gap: 12px; align-items: end; }
+.basket-row .btn-icon { height: 48px; }
+.basket-row + .basket-row { padding-top: 14px; border-top: 1px solid var(--row-line); }
+.basket-total { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; padding-top: 14px; border-top: 1px solid var(--border-soft); font-size: 14px; }
+.basket-total > span:first-child { margin-right: auto; color: var(--muted); }
+.basket-total strong { font-size: 20px; letter-spacing: -.3px; }
+.basket-total .mono { font-size: 12.5px; }
+.card-picker { border: 0; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.card-option { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--border); cursor: pointer; transition: border-color .2s ease, background-color .2s ease; }
+.card-option:hover { border-color: var(--accent-soft-2); }
+.card-option input { position: absolute; opacity: 0; pointer-events: none; }
+.card-option strong { font-size: 14px; font-weight: 600; }
+.card-option .mono { font-size: 13px; color: var(--text-2); }
+.card-option:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.card-option:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pay-side .kv-list dt { white-space: nowrap; }
+.pay-key { font-size: 11.5px; overflow-wrap: anywhere; }
+.pay-result { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.pay-result[hidden], .pay-errors[hidden] { display: none; }
+.pay-result a { font-size: 14px; font-weight: 600; }
+.pay-errors { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--text-2); }
+.pay-errors li { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--row-line); background: var(--surface-2); overflow-wrap: anywhere; }
+.pay-errors strong { font-size: 12.5px; color: var(--danger); }
+.pay-json { max-height: 420px; overflow: auto; }
+#result:focus { outline: 0; }
+
+@media (max-width: 720px) {
+  .basket-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .basket-row > .field:first-child { grid-column: 1 / -1; }
+  .basket-row .btn-icon { justify-self: end; }
+}
+
+.table-fields td:first-child { font-size: 12.5px; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.table-fields td[colspan] { font-size: 14px; font-weight: 400; color: var(--text-2); }
+.table-fields .group th { font-family: var(--mono); font-size: 12.5px; font-weight: 700; color: var(--accent-hover); background: var(--accent-soft); }
+.kv-cards div { align-items: center; }
+.kv-cards dd { display: flex; align-items: center; gap: 8px; }

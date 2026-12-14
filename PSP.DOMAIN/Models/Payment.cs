@@ -20,6 +20,15 @@ namespace PSP.DOMAIN.Models
         public Money AuthorizedAmount { get; private set; }
         
         public DateTimeOffset ExpiresAt { get; private set; }
+        
+        public PaymentCustomer? Customer { get; private set; }
+
+        private readonly List<PaymentItem> _items = [];
+        public IReadOnlyCollection<PaymentItem> Items => _items;
+
+        private readonly List<PaymentAddress> _addresses = [];
+        public IReadOnlyCollection<PaymentAddress> Addresses => _addresses;
+
 
         private Payment() { }
 
@@ -162,6 +171,24 @@ namespace PSP.DOMAIN.Models
             if (amount.IsGreaterThan(RemainingRefundable))
                 throw new DomainValidationException(DomainErrorCodes.AmountExceedsRefundable, "İade edilecek tutar kalan iade tutarından büyük!");
         }
+        public void SetCustomer(PaymentCustomer customer)
+        {
+            ArgumentNullException.ThrowIfNull(customer);
+            Customer = customer;
+        }
+
+        public void AddItem(PaymentItem item)
+        {
+            ArgumentNullException.ThrowIfNull(item);
+            _items.Add(item);
+        }
+
+        public void AddAddress(PaymentAddress address)
+        {
+            ArgumentNullException.ThrowIfNull(address);
+            _addresses.Add(address);
+        }
+
 
         public Money RemainingRefundable => CapturedAmount.Subtract(RefundedAmount);
     }

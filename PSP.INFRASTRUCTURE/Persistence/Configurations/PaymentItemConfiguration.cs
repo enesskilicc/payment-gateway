@@ -66,7 +66,7 @@ public class PaymentItemConfiguration : IEntityTypeConfiguration<PaymentItem>
         builder.Property(x => x.Category).HasMaxLength(100);
 
         builder.HasOne<Payment>()
-            .WithMany()
+            .WithMany(x=>x.Items)
             .HasForeignKey(x => x.PaymentId)
             .OnDelete(DeleteBehavior.Restrict);
     }

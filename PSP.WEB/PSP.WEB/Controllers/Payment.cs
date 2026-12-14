@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PSP.WEB.Services;
@@ -17,5 +18,21 @@ public class Payment : Controller
     {
         var list = await _pspApiClient.GetPaymentsAsync(1,null,null,cancellationToken);
         return View(list);
+    }
+
+    [HttpGet]
+    public IActionResult Create()
+    {
+        return View();
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create([FromBody] JsonElement body, CancellationToken cancellationToken)
+    {
+        var idempotencyKey = Request.Headers["Idempotency-Key"].ToString();
+        var (statusCode, content) = await _pspApiClient.CreatePaymentAsync(body, idempotencyKey, cancellationToken);
+
+        return new ContentResult { StatusCode = statusCode, Content = content, ContentType = "application/json" };
     }
 }

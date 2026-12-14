@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using Microsoft.AspNetCore.WebUtilities;
 using PSP.WEB.Dtos.ApiKey;
 using PSP.WEB.Dtos.Common;
@@ -75,5 +76,17 @@ public sealed class PspApiClient
         response.EnsureSuccessStatusCode();
         
         return await response.Content.ReadFromJsonAsync<PagedDto<PaymentDto>>(cancellationToken: cancellationToken) ?? throw new InvalidOperationException("Payment response is empty.");
+    }
+
+    public async Task<(int StatusCode, string Content)> CreatePaymentAsync(JsonElement body, string idempotencyKey, CancellationToken cancellationToken)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, "payments");
+        request.Content = JsonContent.Create(body);
+        request.Headers.Add("Idempotency-Key", idempotencyKey);
+
+        using var response = await _httpClient.SendAsync(request, cancellationToken);
+        var content = await response.Content.ReadAsStringAsync(cancellationToken);
+
+        return ((int)response.StatusCode, content);
     }
 }

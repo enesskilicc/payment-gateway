@@ -18,7 +18,7 @@ public class PaymentCustomerConfiguration : IEntityTypeConfiguration<PaymentCust
         builder.Property(x => x.IpAddress).HasMaxLength(45);
 
         builder.HasOne<Payment>()
-            .WithOne()
+            .WithOne(x=>x.Customer)
             .HasForeignKey<PaymentCustomer>(x => x.PaymentId)
             .OnDelete(DeleteBehavior.Restrict);
     }
