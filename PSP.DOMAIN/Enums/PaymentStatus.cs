@@ -12,6 +12,7 @@ namespace PSP.DOMAIN.Enums
         Voided = 4,
         Refunded = 5,
         Failed = 6,
-        PartiallyRefunded = 7
+        PartiallyRefunded = 7,
+        Expired = 8
     }
 }

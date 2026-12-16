@@ -115,6 +115,9 @@ namespace PSP.DOMAIN.Models
 
         public void EnsureConfirmable()
         {
+            if (Status == PaymentStatus.Expired)
+                throw new DomainConflictException(DomainErrorCodes.PaymentExpired, "Ödeme süresi dolmuş!");
+
             if (Status != PaymentStatus.Pending)
                 throw new DomainConflictException(DomainErrorCodes.PaymentNotAuthorizable,
                     "Onaya uygun olmayan işlem!");
@@ -208,6 +211,22 @@ namespace PSP.DOMAIN.Models
             var attempt = new PaymentAttempt(Id,(_paymentAttempts.Count + 1), paymentMethod,Amount);
             _paymentAttempts.Add(attempt);
             return attempt;
+        }
+
+        public bool IsExpired(DateTimeOffset now)
+        {
+            if(Status == PaymentStatus.Pending && ExpiresAt < now)
+                return true;
+            
+            return false;
+        }
+
+        public void Expire(DateTimeOffset now)
+        {
+            if (!IsExpired(now))
+                throw new InvalidOperationException("Süresi dolmamış ödeme Expired yapılamaz.");
+
+            Status = PaymentStatus.Expired;
         }
 
         public Money RemainingRefundable => CapturedAmount.Subtract(RefundedAmount);
