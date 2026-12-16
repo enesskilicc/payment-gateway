@@ -65,6 +65,14 @@ namespace PSP.APPLICATION.Payments
                 request.Customer.PhoneNumber,
                 request.Customer.IpAddress
                 ));
+
+            var attempt = payment.StartPaymentAttempt(request.PaymentMethod.Type!.Value);
+            
+            attempt.SetPaymentCardDetail(new PaymentCardDetail(
+                attempt.Id,
+                request.PaymentMethod.Card.CardNumber
+                ));
+
             await _paymentRepository.AddAsync(payment, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 

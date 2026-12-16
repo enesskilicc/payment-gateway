@@ -2,6 +2,7 @@
 using PSP.DOMAIN.Exceptions;
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
+
 namespace PSP.DOMAIN.Models
 {
     public partial class Payment
@@ -18,9 +19,9 @@ namespace PSP.DOMAIN.Models
         public string? Description { get; private set; }
         public PaymentChannel PaymentChannel { get; private set; }
         public Money AuthorizedAmount { get; private set; }
-        
+
         public DateTimeOffset ExpiresAt { get; private set; }
-        
+
         public PaymentCustomer? Customer { get; private set; }
 
         private readonly List<PaymentItem> _items = [];
@@ -29,10 +30,17 @@ namespace PSP.DOMAIN.Models
         private readonly List<PaymentAddress> _addresses = [];
         public IReadOnlyCollection<PaymentAddress> Addresses => _addresses;
 
+        private readonly List<PaymentAttempt> _paymentAttempts = [];
+        
+        public IReadOnlyCollection<PaymentAttempt> PaymentAttempts => _paymentAttempts;
 
-        private Payment() { }
 
-        public Payment(Guid merchantId, Money amount, string merchantOrderId, CaptureMethod  captureMethod,PaymentChannel paymentChannel,string? description = null)
+        private Payment()
+        {
+        }
+
+        public Payment(Guid merchantId, Money amount, string merchantOrderId, CaptureMethod captureMethod,
+            PaymentChannel paymentChannel, string? description = null)
         {
             if (amount is null)
                 throw new ArgumentNullException(nameof(amount), "Tutar bilgisi eksik!");
@@ -40,8 +48,9 @@ namespace PSP.DOMAIN.Models
                 throw new DomainValidationException(DomainErrorCodes.InvalidAmount, "Tutar bilgisi hatalı!");
 
             VerifyMerchantOrderId(merchantOrderId);
-            
-            var cleanDescription = Guard.Optional(description,255,DomainErrorCodes.InvalidDescription,"Açıklama metni en fazla 255 karakter olabilir!");
+
+            var cleanDescription = Guard.Optional(description, 255, DomainErrorCodes.InvalidDescription,
+                "Açıklama metni en fazla 255 karakter olabilir!");
 
             Id = Guid.NewGuid();
             MerchantId = merchantId;
@@ -54,14 +63,15 @@ namespace PSP.DOMAIN.Models
             CaptureMethod = captureMethod;
             Description = cleanDescription;
             PaymentChannel = paymentChannel;
-            AuthorizedAmount =  new Money(0, amount.Currency);
+            AuthorizedAmount = new Money(0, amount.Currency);
             ExpiresAt = CreatedAt.AddHours(1);
         }
 
         public void Authorize()
         {
             if (Status != PaymentStatus.Pending)
-                throw new DomainConflictException(DomainErrorCodes.PaymentNotAuthorizable, "İşlem otorizasyon için uygun değil!");
+                throw new DomainConflictException(DomainErrorCodes.PaymentNotAuthorizable,
+                    "İşlem otorizasyon için uygun değil!");
 
             AuthorizedAmount = Amount;
             Status = PaymentStatus.Authorized;
@@ -78,7 +88,7 @@ namespace PSP.DOMAIN.Models
         public void Void()
         {
             EnsureVoidable();
-           
+
             Status = PaymentStatus.Voided;
         }
 
@@ -92,7 +102,6 @@ namespace PSP.DOMAIN.Models
                 Status = PaymentStatus.Refunded;
             else
                 Status = PaymentStatus.PartiallyRefunded;
-
         }
 
         public void Fail()
@@ -107,11 +116,11 @@ namespace PSP.DOMAIN.Models
         public void EnsureConfirmable()
         {
             if (Status != PaymentStatus.Pending)
-                throw new DomainConflictException(DomainErrorCodes.PaymentNotAuthorizable, "Onaya uygun olmayan işlem!");
+                throw new DomainConflictException(DomainErrorCodes.PaymentNotAuthorizable,
+                    "Onaya uygun olmayan işlem!");
 
             if (ExpiresAt < DateTimeOffset.UtcNow)
                 throw new DomainConflictException(DomainErrorCodes.PaymentExpired, "Ödeme süresi dolmuş!");
-
         }
 
         [GeneratedRegex(@"^[A-Za-z0-9]+([-_.\/#][A-Za-z0-9]+)*$")]
@@ -144,17 +153,19 @@ namespace PSP.DOMAIN.Models
                 throw new DomainValidationException(DomainErrorCodes.InvalidAmount, "Geçersiz tutar!");
 
             if (Status != PaymentStatus.Authorized)
-                throw new DomainConflictException(DomainErrorCodes.PaymentNotCapturable, "Yalnızca otorize edilmiş ödeme tahsil edilebilir!");
+                throw new DomainConflictException(DomainErrorCodes.PaymentNotCapturable,
+                    "Yalnızca otorize edilmiş ödeme tahsil edilebilir!");
 
             if (amount.IsGreaterThan(Amount))
-                throw new DomainValidationException(DomainErrorCodes.AmountExceedsAuthorized, "Tahsil tutarı bloke edilen tutardan büyük olamaz!");
+                throw new DomainValidationException(DomainErrorCodes.AmountExceedsAuthorized,
+                    "Tahsil tutarı bloke edilen tutardan büyük olamaz!");
         }
 
         public void EnsureVoidable()
         {
-
             if (Status != PaymentStatus.Authorized)
-                throw new DomainConflictException(DomainErrorCodes.PaymentNotVoidable, "Yalnızca otorize edilmiş ödeme iptal edilebilir!");
+                throw new DomainConflictException(DomainErrorCodes.PaymentNotVoidable,
+                    "Yalnızca otorize edilmiş ödeme iptal edilebilir!");
         }
 
         public void EnsureRefundable(Money amount)
@@ -166,11 +177,14 @@ namespace PSP.DOMAIN.Models
                 throw new DomainValidationException(DomainErrorCodes.InvalidAmount, "Geçersiz tutar!");
 
             if (Status != PaymentStatus.Captured && Status != PaymentStatus.PartiallyRefunded)
-                throw new DomainConflictException(DomainErrorCodes.PaymentNotRefundable, "Tahsil edilmemiş işlem iade edilemez!");
+                throw new DomainConflictException(DomainErrorCodes.PaymentNotRefundable,
+                    "Tahsil edilmemiş işlem iade edilemez!");
 
             if (amount.IsGreaterThan(RemainingRefundable))
-                throw new DomainValidationException(DomainErrorCodes.AmountExceedsRefundable, "İade edilecek tutar kalan iade tutarından büyük!");
+                throw new DomainValidationException(DomainErrorCodes.AmountExceedsRefundable,
+                    "İade edilecek tutar kalan iade tutarından büyük!");
         }
+
         public void SetCustomer(PaymentCustomer customer)
         {
             ArgumentNullException.ThrowIfNull(customer);
@@ -189,6 +203,12 @@ namespace PSP.DOMAIN.Models
             _addresses.Add(address);
         }
 
+        public PaymentAttempt StartPaymentAttempt(PaymentMethod paymentMethod)
+        {
+            var attempt = new PaymentAttempt(Id,(_paymentAttempts.Count + 1), paymentMethod,Amount);
+            _paymentAttempts.Add(attempt);
+            return attempt;
+        }
 
         public Money RemainingRefundable => CapturedAmount.Subtract(RefundedAmount);
     }

@@ -13,7 +13,15 @@ public sealed record PaymentMethodRequest : IValidatableObject
     
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
-        if(Type == PaymentMethod.Card && Card is null)
+        if (Type == PaymentMethod.Card && Card is null)
+        {
             yield return new ValidationResult("Ödeme tipi kart olan işlemlerde kart bilgisi gönderilmelidir!", [nameof(Card)]);
+            yield break;
+        }
+
+        if (Type == PaymentMethod.Wallet)
+        {
+            yield return new ValidationResult("Cüzdan ödeme tipi henüz desteklenmiyor!", [nameof(Type)]);
+        }
     }
 }

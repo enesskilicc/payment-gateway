@@ -36,7 +36,7 @@ public class PaymentAttemptConfiguration : IEntityTypeConfiguration<PaymentAttem
         builder.Property(x => x.FailureMessage).HasMaxLength(500);
 
         builder.HasOne<Payment>()
-            .WithMany()
+            .WithMany(x=>x.PaymentAttempts)
             .HasForeignKey(x => x.PaymentId)
             .OnDelete(DeleteBehavior.Restrict);
 

@@ -16,6 +16,7 @@ public class PaymentAttempt
     public string? FailureMessage { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; }
     public DateTimeOffset? CompletedAt { get; private set; }
+    public PaymentCardDetail? CardDetail { get; private set; }
 
     private PaymentAttempt() { }
 
@@ -49,5 +50,15 @@ public class PaymentAttempt
         CompletedAt =  DateTimeOffset.UtcNow;
         FailureCode = code;
         FailureMessage = message;
+    }
+
+    public void SetPaymentCardDetail(PaymentCardDetail cardDetail)
+    {
+        ArgumentNullException.ThrowIfNull(cardDetail);
+        
+        if(CardDetail is not null)
+            throw new InvalidOperationException("Bu işlem için kart bilgisi zaten var!.");
+        
+        CardDetail = cardDetail;
     }
 }

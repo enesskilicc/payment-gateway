@@ -432,54 +432,58 @@ namespace PSP.INFRASTRUCTURE.Migrations
 
                     b.Property<string>("BinNumber")
                         .IsRequired()
-                        .HasColumnType("text")
+                        .HasMaxLength(6)
+                        .HasColumnType("character varying(6)")
                         .HasColumnName("bin_number");
 
                     b.Property<string>("CardBrand")
                         .IsRequired()
-                        .HasColumnType("text")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
                         .HasColumnName("card_brand");
 
                     b.Property<string>("CardFamily")
-                        .IsRequired()
-                        .HasColumnType("text")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("card_family");
 
                     b.Property<string>("CardToken")
-                        .IsRequired()
-                        .HasColumnType("text")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
                         .HasColumnName("card_token");
 
                     b.Property<string>("CardType")
-                        .IsRequired()
-                        .HasColumnType("text")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
                         .HasColumnName("card_type");
 
                     b.Property<string>("CountryCode")
-                        .IsRequired()
-                        .HasColumnType("text")
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)")
                         .HasColumnName("country_code");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
-                    b.Property<bool>("IsCommercialCard")
+                    b.Property<bool?>("IsCommercialCard")
                         .HasColumnType("boolean")
                         .HasColumnName("is_commercial_card");
 
-                    b.Property<Guid>("IssuerBankId")
+                    b.Property<Guid?>("IssuerBankId")
                         .HasColumnType("uuid")
                         .HasColumnName("issuer_bank_id");
 
                     b.Property<string>("LastFourDigits")
                         .IsRequired()
-                        .HasColumnType("text")
+                        .HasMaxLength(4)
+                        .HasColumnType("character varying(4)")
                         .HasColumnName("last_four_digits");
 
                     b.Property<string>("MaskedCard")
                         .IsRequired()
-                        .HasColumnType("text")
+                        .HasMaxLength(19)
+                        .HasColumnType("character varying(19)")
                         .HasColumnName("masked_card");
 
                     b.Property<Guid>("PaymentAttemptId")
@@ -828,7 +832,7 @@ namespace PSP.INFRASTRUCTURE.Migrations
             modelBuilder.Entity("PSP.DOMAIN.Models.PaymentAddress", b =>
                 {
                     b.HasOne("PSP.DOMAIN.Models.Payment", null)
-                        .WithMany()
+                        .WithMany("Addresses")
                         .HasForeignKey("PaymentId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
@@ -838,7 +842,7 @@ namespace PSP.INFRASTRUCTURE.Migrations
             modelBuilder.Entity("PSP.DOMAIN.Models.PaymentAttempt", b =>
                 {
                     b.HasOne("PSP.DOMAIN.Models.Payment", null)
-                        .WithMany()
+                        .WithMany("PaymentAttempts")
                         .HasForeignKey("PaymentId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
@@ -876,7 +880,7 @@ namespace PSP.INFRASTRUCTURE.Migrations
             modelBuilder.Entity("PSP.DOMAIN.Models.PaymentCardDetail", b =>
                 {
                     b.HasOne("PSP.DOMAIN.Models.PaymentAttempt", null)
-                        .WithOne()
+                        .WithOne("CardDetail")
                         .HasForeignKey("PSP.DOMAIN.Models.PaymentCardDetail", "PaymentAttemptId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
@@ -886,7 +890,7 @@ namespace PSP.INFRASTRUCTURE.Migrations
             modelBuilder.Entity("PSP.DOMAIN.Models.PaymentCustomer", b =>
                 {
                     b.HasOne("PSP.DOMAIN.Models.Payment", null)
-                        .WithOne()
+                        .WithOne("Customer")
                         .HasForeignKey("PSP.DOMAIN.Models.PaymentCustomer", "PaymentId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
@@ -896,7 +900,7 @@ namespace PSP.INFRASTRUCTURE.Migrations
             modelBuilder.Entity("PSP.DOMAIN.Models.PaymentItem", b =>
                 {
                     b.HasOne("PSP.DOMAIN.Models.Payment", null)
-                        .WithMany()
+                        .WithMany("Items")
                         .HasForeignKey("PaymentId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
@@ -1062,6 +1066,22 @@ namespace PSP.INFRASTRUCTURE.Migrations
             modelBuilder.Entity("PSP.DOMAIN.Models.Merchant", b =>
                 {
                     b.Navigation("Details");
+                });
+
+            modelBuilder.Entity("PSP.DOMAIN.Models.Payment", b =>
+                {
+                    b.Navigation("Addresses");
+
+                    b.Navigation("Customer");
+
+                    b.Navigation("Items");
+
+                    b.Navigation("PaymentAttempts");
+                });
+
+            modelBuilder.Entity("PSP.DOMAIN.Models.PaymentAttempt", b =>
+                {
+                    b.Navigation("CardDetail");
                 });
 #pragma warning restore 612, 618
         }

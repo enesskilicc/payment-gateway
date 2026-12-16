@@ -65,5 +65,8 @@ namespace PSP.DOMAIN.Exceptions
         public const string InvalidPaymentItem = "invalid_payment_item";
         public const string InvalidItemQuantity = "invalid_item_quantity";
         public const string InvalidItemAmount = "invalid_item_amount";
+        
+        //CardNum
+        public const string InvalidCardNum = "invalid_card_num";
     }
 }
