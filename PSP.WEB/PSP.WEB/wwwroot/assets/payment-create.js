@@ -9,8 +9,8 @@
   var $ = function (id) { return document.getElementById(id); };
   var basket = $('basket');
   var orderInput = $('merchantOrderId');
-  var orderTouched = false;
-  var lastSent = null; // { key, body, scenario, paymentId }
+  var lastSent = null; // { key, body, scenario, paymentId, uncertain }
+  var orderPaid = false; // bu sipariş için ödeme oluştu; yenisi için "Yeni sipariş"
 
   /* ---------- Senaryolar ----------
      apply: geçerli isteği bilerek bozar. field: API'nin hatayı göstermesi gereken alan. */
@@ -207,8 +207,8 @@
     setStatus(result.status + ' · ' + result.ms + ' ms', success ? 'success' : 'danger');
     showErrors(errors);
 
-    if (isResend && success) {
-      var same = sent.paymentId && sent.paymentId === data.id;
+    if (isResend && success && sent.paymentId) {
+      var same = sent.paymentId === data.id;
       setVerdict(same
         ? 'Aynı ödeme numarası döndü: idempotency çalıştı, ikinci ödeme oluşmadı.'
         : 'Farklı ödeme numarası döndü: Idempotency-Key API\'ye ulaşmıyor olabilir.', same);
@@ -221,7 +221,27 @@
       setVerdict('Beklendiği gibi: ' + scenario.status + (scenario.field ? ' · ' + scenario.field : ''), true);
     }
 
-    if (success && !isResend) sent.paymentId = data.id;
+    // 409 ve 5xx: ödemenin oluşup oluşmadığı kesin değil, yeniden denerken aynı anahtar gitmeli
+    sent.uncertain = result.status === 409 || result.status >= 500;
+
+    if (success && !sent.paymentId) sent.paymentId = data.id;
+    if (success) orderPaid = true;
+  }
+
+  function updateButtons() {
+    $('send').disabled = orderPaid;
+    $('send').textContent = orderPaid ? 'Bu siparişin ödemesi oluştu' : 'Ödemeyi Başlat';
+    $('resend-payment').disabled = !lastSent;
+    $('new-order').hidden = !orderPaid;
+  }
+
+  function startNewOrder() {
+    orderPaid = false;
+    lastSent = null;
+    orderInput.value = newOrderId();
+    $('idempotency-key').textContent = '—';
+    updateButtons();
+    refresh();
   }
 
   function showFailure(message) {
@@ -239,6 +259,8 @@
     var started = performance.now();
     $('send').disabled = true;
     $('resend-payment').disabled = true;
+    $('new-order').hidden = true;
+    sent.uncertain = true;
     $('idempotency-key').textContent = sent.key;
     setStatus('Gönderiliyor…', 'neutral');
 
@@ -266,8 +288,7 @@
     }).catch(function () {
       showFailure('İstek tamamlanamadı. Oturumun düşmüş olabilir, sayfayı yenileyip tekrar dene.');
     }).then(function () {
-      $('send').disabled = false;
-      $('resend-payment').disabled = false;
+      updateButtons();
       $('result').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     });
   }
@@ -275,16 +296,21 @@
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     if ($('send').disabled) return;
-    if (!orderTouched) orderInput.value = newOrderId();
     refresh();
-    // Her yeni ödeme yeni anahtar alır; "tekrar gönder" aynı anahtarı ve aynı gövdeyi kullanır
-    lastSent = { key: newKey(), body: JSON.stringify(buildScenarioBody()), scenario: currentScenario(), paymentId: null };
+    var body = JSON.stringify(buildScenarioBody());
+    // Cevabı kesin olmayan istek aynı anahtarla yeniden gider; yoksa aynı sipariş iki kez ödenebilir
+    if (!(lastSent && lastSent.uncertain && lastSent.body === body)) {
+      lastSent = { key: newKey(), body: body, scenario: currentScenario(), paymentId: null, uncertain: false };
+    }
     send(lastSent, false);
   });
 
   $('resend-payment').addEventListener('click', function () {
     if (lastSent) send(lastSent, true);
   });
+
+  $('new-order').addEventListener('click', startNewOrder);
+  scenarioSelect.addEventListener('change', function () { if (orderPaid) startNewOrder(); });
 
   /* ---------- Form olayları ---------- */
   $('add-item').addEventListener('click', function () {
@@ -299,7 +325,6 @@
     refresh();
   });
 
-  orderInput.addEventListener('input', function () { orderTouched = orderInput.value.trim() !== ''; });
   form.addEventListener('input', refresh);
   form.addEventListener('change', refresh);
 

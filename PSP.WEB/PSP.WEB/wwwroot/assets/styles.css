@@ -113,6 +113,7 @@ button:active, a:active { transform: scale(.97); }
 .page-title p { font-size: 14px; color: var(--muted); }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+.btn[hidden] { display: none; }
 .btn:hover { background: var(--surface-2); border-color: #DAD8E8; }
 .btn-primary { background: var(--accent); border-color: transparent; color: #FFFFFF; font-weight: 600; padding: 0 18px; }
 .btn-primary:hover { background: var(--accent-hover); color: #FFFFFF; }

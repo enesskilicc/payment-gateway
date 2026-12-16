@@ -19,13 +19,15 @@ namespace PSP.API.Idempotency
         private readonly IIdempotencyRepository _idempotencyRepository;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IOptions<JsonOptions> _options;
+        private readonly IOptions<IdempotencyOptions> _idempotencyOptions;
 
         public IdempotencyFilter(IIdempotencyRepository idempotencyRepository, IUnitOfWork unitOfWork,
-            IOptions<JsonOptions> options)
+            IOptions<JsonOptions> options, IOptions<IdempotencyOptions> idempotencyOptions)
         {
             _idempotencyRepository = idempotencyRepository;
             _unitOfWork = unitOfWork;
             _options = options;
+            _idempotencyOptions = idempotencyOptions;
         }
 
         public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
@@ -131,16 +133,17 @@ namespace PSP.API.Idempotency
             }
         }
 
-        private static string ComputeRequestHash(ActionExecutingContext context)
+        private string ComputeRequestHash(ActionExecutingContext context)
         {
+            var hashKey = Convert.FromBase64String(_idempotencyOptions.Value.HashKey);
             var arguments = context.ActionArguments.Where(x => x.Value is not CancellationToken).ToDictionary();
 
             var hashVal =
                 $"{context.HttpContext.Request.Method}|{context.HttpContext.Request.Path}|{JsonSerializer.Serialize(arguments)}";
-
+            
             byte[] bytes = Encoding.UTF8.GetBytes(hashVal);
 
-            var hash = SHA256.HashData(bytes);
+            var hash = HMACSHA256.HashData(hashKey, bytes);
 
             return Convert.ToHexString(hash);
         }

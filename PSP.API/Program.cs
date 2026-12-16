@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using PSP.API.Authentication;
 using PSP.API.ExceptionHandling;
+using PSP.API.Idempotency;
 using PSP.API.OpenApi;
 using PSP.APPLICATION;
 using PSP.INFRASTRUCTURE;
@@ -41,6 +42,8 @@ builder.Services.AddControllers()
             };
         };
     });
+
+builder.Services.AddOptions<IdempotencyOptions>().BindConfiguration("Idempotency").ValidateDataAnnotations().ValidateOnStart();
 
 builder.Services.AddOpenApi(options =>
 {

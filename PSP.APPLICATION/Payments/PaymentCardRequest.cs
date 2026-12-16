@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace PSP.APPLICATION.Payments;
 
@@ -13,6 +14,7 @@ public sealed record PaymentCardRequest
     [Range(1, 12)]
     public int ExpiryMonth { get; init; }
     [RegularExpression("^[0-9]{3,4}$")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWriting)]
     public string Cvv { get; init; } = null!;
     
     public override string ToString() => "[kart bilgisi gizli]";
