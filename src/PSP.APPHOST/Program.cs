@@ -21,6 +21,7 @@ var authority = ReferenceExpression.Create($"{keycloak.GetEndpoint("http")}/real
 
 var pspDatabase = builder.AddSqlServer("sqlserver")
     .WithDataVolume("enespay-sqlserver-data")
+    .WithHostPort(14330)
     .AddDatabase("dbPaymentGateway")
     .WithCreationScript("""
         IF DB_ID(N'dbPaymentGateway') IS NULL
