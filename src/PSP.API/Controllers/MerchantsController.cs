@@ -18,6 +18,7 @@ namespace PSP.API.Controllers
             _merchantService = merchantService;
         }
         [HttpPost]
+        [Authorize(Policy = AuthorizationPolicies.Ops)]
         public async Task<IActionResult> Create(CreateMerchantRequest request, CancellationToken cancellationToken)
         {
             var response = await _merchantService.CreateAsync(request, cancellationToken);
@@ -26,6 +27,7 @@ namespace PSP.API.Controllers
         }
 
         [HttpGet("{id:guid}")]
+        [Authorize(Policy = AuthorizationPolicies.Ops)]
         public async Task<IActionResult> GetById(Guid id, CancellationToken cancellationToken)
         {
             var response = await _merchantService.GetByIdAsync(id, cancellationToken);
@@ -37,7 +39,7 @@ namespace PSP.API.Controllers
         }
 
         [HttpGet("me/details")]
-        [Authorize(Policy = AuthorizationPolicies.PanelUser)]
+        [Authorize(Policy = AuthorizationPolicies.MerchantPanelRead)]
         public async Task<IActionResult> GetDetails(CancellationToken cancellationToken)
         {
             var merchantId = User.GetMerchantId();
@@ -50,7 +52,7 @@ namespace PSP.API.Controllers
         }
 
         [HttpPut("me/details")]
-        [Authorize]
+        [Authorize(Policy = AuthorizationPolicies.MerchantPanelWrite)]
         public async Task<IActionResult> UpdateDetails(UpdateMerchantDetailsRequest request,CancellationToken cancellationToken)
         {
             var merchantId = User.GetMerchantId();

@@ -8,7 +8,6 @@ namespace PSP.API.Controllers
 {
     [Route("api/merchants/me/api-keys")]
     [ApiController]
-    [Authorize(Policy = AuthorizationPolicies.PanelUser)]
     public class ApiKeysController : ControllerBase
     {
         private readonly ApiKeyService _apiKeyService;
@@ -18,6 +17,7 @@ namespace PSP.API.Controllers
             _apiKeyService = apiKeyService;
         }
         [HttpPost]
+        [Authorize(Policy = AuthorizationPolicies.MerchantPanelWrite)]
         public async Task<IActionResult> Create(CancellationToken cancellationToken)
         {
             var merchantId = User.GetMerchantId();
@@ -29,6 +29,7 @@ namespace PSP.API.Controllers
             return StatusCode(201, apiKey);
         }
         [HttpDelete("{keyId:guid}")]
+        [Authorize(Policy = AuthorizationPolicies.MerchantPanelWrite)]
         public async Task<IActionResult> Revoke(Guid keyId, CancellationToken cancellationToken)
         {
             var merchantId = User.GetMerchantId();
@@ -41,6 +42,7 @@ namespace PSP.API.Controllers
         }
 
         [HttpGet]
+        [Authorize(Policy = AuthorizationPolicies.MerchantPanelRead)]
         public async Task<IActionResult> List(CancellationToken cancellationToken)
         {
             var merchantId = User.GetMerchantId();

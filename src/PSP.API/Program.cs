@@ -1,7 +1,6 @@
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using PSP.API.Authentication;
@@ -80,27 +79,16 @@ builder.Services.AddAuthentication(ApiKeyOrJwt)
         options.Audience = keycloakAudience;
         options.RequireHttpsMetadata = !builder.Environment.IsDevelopment();
         options.MapInboundClaims = false;
+        options.TokenValidationParameters.RoleClaimType = Roles.ClaimType;
         options.TokenValidationParameters.ClockSkew = TimeSpan.FromSeconds(30);
     });
 
-builder.Services.AddAuthorization(options =>
-{
-    // [Authorize] = kimliği doğrulanmış olmalı + merchant_id claim'i olmalı
-    options.DefaultPolicy = new AuthorizationPolicyBuilder()
-        .RequireAuthenticatedUser()
-        .RequireClaim(ApiKeyAuthenticationHandler.MerchantIdClaim)
-        .Build();
-    
-    options.AddPolicy(AuthorizationPolicies.PanelUser, policy => 
-        policy.AddAuthenticationSchemes(JwtBearerDefaults.AuthenticationScheme)
-            .RequireAuthenticatedUser()
-            .RequireClaim(ApiKeyAuthenticationHandler.MerchantIdClaim));
-});
+builder.Services.AddPspAuthorization();
 
 
 var app = builder.Build();
 app.UseExceptionHandler();
-app.MapOpenApi();
+app.MapOpenApi().AllowAnonymous();
 app.UseSwaggerUI(options =>
 {
     options.SwaggerEndpoint("/openapi/v1.json", "PSP API v1");

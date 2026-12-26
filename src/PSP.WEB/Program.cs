@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using PSP.WEB.Services;
 using Duende.AccessTokenManagement.OpenIdConnect;
@@ -29,6 +30,7 @@ builder.Services.AddAuthentication(options =>
         options.Cookie.SameSite = SameSiteMode.Lax;
         options.ExpireTimeSpan = TimeSpan.FromMinutes(30);
         options.SlidingExpiration = true;
+        options.AccessDeniedPath = "/Auth/AccessDenied";
     })
     .AddOpenIdConnect(options =>
     {
@@ -40,9 +42,16 @@ builder.Services.AddAuthentication(options =>
         options.SaveTokens = true;
         options.MapInboundClaims = false;
         options.TokenValidationParameters.NameClaimType = "name";
+        options.TokenValidationParameters.RoleClaimType = PanelRoles.ClaimType;
         options.RequireHttpsMetadata = !builder.Environment.IsDevelopment();
         options.Scope.Add("email");
     });
+
+builder.Services.AddAuthorizationBuilder()
+    .SetDefaultPolicy(new AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .RequireRole(PanelRoles.Admin, PanelRoles.Viewer)
+        .Build());
 
 var pspApiBaseUrl = builder.Configuration["PspApi:BaseUrl"]
                     ?? throw new InvalidOperationException("PspApi:BaseUrl ayarı bulunamadı!");

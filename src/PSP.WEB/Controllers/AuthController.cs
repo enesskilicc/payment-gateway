@@ -24,7 +24,14 @@ namespace PSP.WEB.Controllers
             return Challenge(new AuthenticationProperties { RedirectUri = returnUrl });
         }
 
-        [Authorize]
+        [AllowAnonymous]
+        public IActionResult AccessDenied()
+        {
+            Response.StatusCode = StatusCodes.Status403Forbidden;
+            return View();
+        }
+
+        [AllowAnonymous]
         [ValidateAntiForgeryToken]
         [HttpPost]
         public IActionResult Logout()

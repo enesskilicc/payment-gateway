@@ -30,6 +30,7 @@ public class MerchantController : Controller
     }
 
     [HttpPost]
+    [Authorize(Roles = PanelRoles.Admin)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> CreateApiKey(CancellationToken cancellationToken)
     {
@@ -39,6 +40,7 @@ public class MerchantController : Controller
     }
 
     [HttpPost]
+    [Authorize(Roles = PanelRoles.Admin)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> RevokeApiKey(Guid keyId, CancellationToken cancellationToken)
     {

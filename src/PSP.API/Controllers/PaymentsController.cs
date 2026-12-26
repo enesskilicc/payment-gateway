@@ -8,7 +8,6 @@ namespace PSP.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize]
     public class PaymentsController : ControllerBase
     {
         private readonly PaymentService _paymentService;
@@ -19,6 +18,7 @@ namespace PSP.API.Controllers
         }
 
         [HttpPost]
+        [Authorize(Policy = AuthorizationPolicies.MerchantApiOrPanelWrite)]
         [Idempotent]
         public async Task<IActionResult> Create(CreatePaymentRequest request, CancellationToken cancellationToken)
         {
@@ -29,6 +29,7 @@ namespace PSP.API.Controllers
         }
 
         [HttpGet("{id:guid}")]
+        [Authorize(Policy = AuthorizationPolicies.MerchantApiOrPanelRead)]
         public async Task<IActionResult> GetById(Guid id, CancellationToken cancellationToken)
         {
             var merchantId = User.GetMerchantId();
@@ -41,6 +42,7 @@ namespace PSP.API.Controllers
         }
 
         [HttpPost("{id:guid}/confirm")]
+        [Authorize(Policy = AuthorizationPolicies.MerchantApiOrPanelWrite)]
         [Idempotent]
         public async Task<IActionResult> Confirm(Guid id, CancellationToken cancellationToken)
         {
@@ -55,6 +57,7 @@ namespace PSP.API.Controllers
 
 
         [HttpPost("{id:guid}/capture")]
+        [Authorize(Policy = AuthorizationPolicies.MerchantApiOrPanelWrite)]
         [Idempotent]
         public async Task<IActionResult> Capture(Guid id, CapturePaymentRequest request, CancellationToken cancellationToken)
         {
@@ -68,6 +71,7 @@ namespace PSP.API.Controllers
         }
 
         [HttpPost("{id:guid}/void")]
+        [Authorize(Policy = AuthorizationPolicies.MerchantApiOrPanelWrite)]
         [Idempotent]
         public async Task<IActionResult> Void(Guid id, CancellationToken cancellationToken)
         {
@@ -81,6 +85,7 @@ namespace PSP.API.Controllers
         }
 
         [HttpPost("{id:guid}/refund")]
+        [Authorize(Policy = AuthorizationPolicies.MerchantApiOrPanelWrite)]
         [Idempotent]
         public async Task<IActionResult> Refund(Guid id, CreateRefundRequest request, CancellationToken cancellationToken)
         {
@@ -94,6 +99,7 @@ namespace PSP.API.Controllers
         }
 
         [HttpGet]
+        [Authorize(Policy = AuthorizationPolicies.MerchantApiOrPanelRead)]
         public async Task<IActionResult> List([FromQuery] ListPaymentsRequest request,
             CancellationToken cancellationToken)
         {

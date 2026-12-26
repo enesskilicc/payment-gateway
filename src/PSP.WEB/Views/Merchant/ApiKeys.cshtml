@@ -30,12 +30,15 @@
     <p>Entegrasyonlarının kimlik doğrulaması için anahtarları yönet</p>
   </div>
   @* POST + antiforgery token (form tag helper ekler) → MerchantController.CreateApiKey *@
-  <form method="post" asp-action="CreateApiKey" data-submit-once>
-    <button type="submit" class="btn btn-primary">
-      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-      Yeni Anahtar Oluştur
-    </button>
-  </form>
+  @if (User.IsInRole(PanelRoles.Admin))
+  {
+    <form method="post" asp-action="CreateApiKey" data-submit-once>
+      <button type="submit" class="btn btn-primary">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        Yeni Anahtar Oluştur
+      </button>
+    </form>
+  }
 </header>
 
 @* İşlem sonucu mesajları: controller TempData["SuccessMessage"] / TempData["ErrorMessage"] ile gönderir,
@@ -128,7 +131,10 @@
                   <td><span class="mono">@key.Prefix…</span></td>
                   <td>@FormatDate(key.CreatedAt)</td>
                   <td>
-                    <button type="button" class="btn btn-sm btn-danger-ghost" data-revoke-open data-key-id="@key.Id" data-key-prefix="@key.Prefix">İptal Et</button>
+                    @if (User.IsInRole(PanelRoles.Admin))
+                    {
+                      <button type="button" class="btn btn-sm btn-danger-ghost" data-revoke-open data-key-id="@key.Id" data-key-prefix="@key.Prefix">İptal Et</button>
+                    }
                   </td>
                 </tr>
               }
@@ -220,24 +226,27 @@
 </div>
 
 @* İptal onayı: tarayıcının yerleşik <dialog> penceresi (Esc ile kapanır, odak içeride kalır) *@
-<dialog class="modal" id="revoke-dialog" aria-labelledby="revoke-dialog-title">
-  @* POST + antiforgery token → MerchantController.RevokeApiKey(Guid keyId) *@
-  <form method="post" asp-action="RevokeApiKey" class="modal-body" data-submit-once>
-    <input type="hidden" name="keyId" id="revoke-key-id" />
-    <div class="modal-icon">
-      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17h.01"/></svg>
-    </div>
-    <h2 class="card-title" id="revoke-dialog-title">Anahtarı iptal etmek istediğine emin misin?</h2>
-    <p class="modal-text">
-      <span class="mono" id="revoke-key-prefix"></span>… anahtarını kullanan entegrasyonlar anında <strong>401</strong> almaya başlar.
-      Bu işlem geri alınamaz.
-    </p>
-    <div class="form-actions">
-      <button type="button" class="btn" data-revoke-cancel autofocus>Vazgeç</button>
-      <button type="submit" class="btn btn-danger">Evet, iptal et</button>
-    </div>
-  </form>
-</dialog>
+@if (User.IsInRole(PanelRoles.Admin))
+{
+  <dialog class="modal" id="revoke-dialog" aria-labelledby="revoke-dialog-title">
+    @* POST + antiforgery token → MerchantController.RevokeApiKey(Guid keyId) *@
+    <form method="post" asp-action="RevokeApiKey" class="modal-body" data-submit-once>
+      <input type="hidden" name="keyId" id="revoke-key-id" />
+      <div class="modal-icon">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17h.01"/></svg>
+      </div>
+      <h2 class="card-title" id="revoke-dialog-title">Anahtarı iptal etmek istediğine emin misin?</h2>
+      <p class="modal-text">
+        <span class="mono" id="revoke-key-prefix"></span>… anahtarını kullanan entegrasyonlar anında <strong>401</strong> almaya başlar.
+        Bu işlem geri alınamaz.
+      </p>
+      <div class="form-actions">
+        <button type="button" class="btn" data-revoke-cancel autofocus>Vazgeç</button>
+        <button type="submit" class="btn btn-danger">Evet, iptal et</button>
+      </div>
+    </form>
+  </dialog>
+}
 
 @section Scripts {
   <script>
@@ -254,6 +263,8 @@
           dialog.showModal();
         });
       });
+
+      if (!dialog) return;
 
       dialog.querySelector('[data-revoke-cancel]').addEventListener('click', function () { dialog.close(); });
 

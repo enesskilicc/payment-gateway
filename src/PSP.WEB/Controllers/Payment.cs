@@ -21,12 +21,14 @@ public class Payment : Controller
     }
 
     [HttpGet]
+    [Authorize(Roles = PanelRoles.Admin)]
     public IActionResult Create()
     {
         return View();
     }
 
     [HttpPost]
+    [Authorize(Roles = PanelRoles.Admin)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([FromBody] JsonElement body, CancellationToken cancellationToken)
     {

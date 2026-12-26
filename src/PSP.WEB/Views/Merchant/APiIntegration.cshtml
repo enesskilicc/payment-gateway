@@ -31,7 +31,7 @@
   </div>
   <ol class="steps">
     <li class="step todo"><span class="step-mark">1</span><div><strong>API anahtarı oluştur</strong><small><a asp-action="ApiKeys">API Anahtarları</a></small></div></li>
-    <li class="step todo"><span class="step-mark">2</span><div><strong>Ödeme oluştur</strong><small class="mono">POST /payments</small><small><a asp-controller="Payment" asp-action="Create">Panelden dene</a></small></div></li>
+    <li class="step todo"><span class="step-mark">2</span><div><strong>Ödeme oluştur</strong><small class="mono">POST /payments</small>@if (User.IsInRole(PanelRoles.Admin)) {<small><a asp-controller="Payment" asp-action="Create">Panelden dene</a></small>}</div></li>
     <li class="step todo"><span class="step-mark">3</span><div><strong>Onay (provizyon) al</strong><small class="mono">POST /payments/{id}/confirm</small></div></li>
     <li class="step todo"><span class="step-mark">4</span><div><strong>Tahsil et</strong><small class="mono">POST /payments/{id}/capture</small></div></li>
     <li class="step todo"><span class="step-mark">5</span><div><strong>Canlıya geç</strong><small>Yakında</small></div></li>
