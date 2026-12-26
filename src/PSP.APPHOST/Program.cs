@@ -32,6 +32,11 @@ var pspDatabase = builder.AddSqlServer("sqlserver")
         GO
         """);
 
+builder.AddDotnetProject("psp-core", "../PSP.CORE/PSP.CORE.csproj", options => options.LaunchProfileName = "https")
+    .WithReference(pspDatabase, connectionName: "Default")
+    .WithHttpHealthCheck("/health")
+    .WaitFor(pspDatabase);
+
 var api = builder.AddDotnetProject("psp-api", "../PSP.API/PSP.API.csproj", options => options.LaunchProfileName = "https")
     .WithEnvironment("Keycloak__Authority", authority)
     .WithReference(pspDatabase, connectionName: "Default")

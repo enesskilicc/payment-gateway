@@ -21,7 +21,7 @@ namespace PSP.API.ExceptionHandling
             {
                 DomainValidationException => (StatusCodes.Status400BadRequest, "Geçersiz istek!"),
                 DomainConflictException => (StatusCodes.Status409Conflict, "İşlem mevcut durumla çakışıyor!"),
-                DbUpdateConcurrencyException => (StatusCodes.Status409Conflict, "İşlem daha önce gelmiş!"),
+                DbUpdateConcurrencyException => (StatusCodes.Status409Conflict, "Kayıt az önce değişti!"),
                 _ => (StatusCodes.Status500InternalServerError, "Sunucu hatası!")
 
             };

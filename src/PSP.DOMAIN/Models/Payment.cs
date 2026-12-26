@@ -75,7 +75,7 @@ namespace PSP.DOMAIN.Models
                 throw new DomainConflictException(DomainErrorCodes.PaymentNotAuthorizable,
                     "İşlem otorizasyon için uygun değil!");
 
-            AuthorizedAmount = Amount;
+            AuthorizedAmount = Amount with{};
             Status = PaymentStatus.Authorized;
         }
 
