@@ -11,24 +11,24 @@ namespace PSP.INFRASTRUCTURE.Persistence.Configurations
     {
         public void Configure(EntityTypeBuilder<ApiKey> builder)
         {
-            builder.ToTable("api_keys");
+            builder.ToTable("ApiKey", "merchants");
             builder.HasKey(x => x.Id);
 
-            builder.Property(x => x.KeyHash)
-                .HasMaxLength(64)
+            builder.Property(x => x.KeyHash).IsCode(64)
                 .IsRequired();
 
             builder.HasIndex(x => x.KeyHash)
-                .IsUnique();
+                .IsUnique()
+                .HasDatabaseName("UX_ApiKey_KeyHash");
 
-            builder.Property(x => x.Prefix)
-                .HasMaxLength(12)
+            builder.Property(x => x.Prefix).IsCode(12)
                 .IsRequired();
 
             builder.HasOne<Merchant>()
                 .WithMany()
                 .HasForeignKey(x => x.MerchantId)
-                .OnDelete(DeleteBehavior.Restrict);
+                .OnDelete(DeleteBehavior.Restrict)
+                .HasConstraintName("FK_ApiKey_Merchant");
         }
     }
 }

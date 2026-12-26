@@ -8,38 +8,25 @@ public class PaymentAttemptConfiguration : IEntityTypeConfiguration<PaymentAttem
 {
     public void Configure(EntityTypeBuilder<PaymentAttempt> builder)
     {
-        builder.ToTable("payment_attempts");
+        builder.ToTable("PaymentAttempt", "payments");
         builder.HasKey(x => x.Id);
         
-        builder.OwnsOne(x => x.RequestedAmount, money =>
-        {
-            money.Property(x => x.Amount)
-                .HasColumnName("requested_amount");
+        builder.OwnsMoney(x => x.RequestedAmount, "RequestedAmount", "RequestedCurrency");
 
-            money.Property(x => x.Currency)
-                .HasColumnName("requested_currency")
-                .HasMaxLength(3)
-                .IsRequired();
-        });
+        builder.Property(x => x.PaymentMethod).IsStatus();
 
-        builder.Property(x => x.PaymentMethod)
-            .HasConversion<string>()
-            .HasMaxLength(20)
-            .IsRequired();
+        builder.Property(x => x.Status).IsStatus();
 
-        builder.Property(x => x.Status)
-            .HasConversion<string>()
-            .HasMaxLength(20)
-            .IsRequired();
-
-        builder.Property(x => x.FailureCode).HasMaxLength(50);
+        builder.Property(x => x.FailureCode).IsCode(50);
         builder.Property(x => x.FailureMessage).HasMaxLength(500);
 
         builder.HasOne<Payment>()
             .WithMany(x=>x.PaymentAttempts)
             .HasForeignKey(x => x.PaymentId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .OnDelete(DeleteBehavior.Restrict)
+            .HasConstraintName("FK_PaymentAttempt_Payment");
 
-        builder.HasIndex(x => new { x.PaymentId, x.AttemptNumber }).IsUnique();
+        builder.HasIndex(x => new { x.PaymentId, x.AttemptNumber }).IsUnique()
+            .HasDatabaseName("UX_PaymentAttempt_PaymentId_AttemptNumber");
     }
 }

@@ -8,25 +8,26 @@ public class PaymentCardDetailConfiguration : IEntityTypeConfiguration<PaymentCa
 {
     public void Configure(EntityTypeBuilder<PaymentCardDetail> builder)
     {
-        builder.ToTable("payment_card_details");
+        builder.ToTable("PaymentCardDetail", "payments");
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.CardBrand)
-            .HasConversion<string>()
-            .HasMaxLength(20)
-            .IsRequired();
+        builder.Property(x => x.CardBrand).IsStatus();
 
-        builder.Property(x => x.MaskedCard).HasMaxLength(19).IsRequired();
-        builder.Property(x => x.BinNumber).HasMaxLength(6).IsRequired();
-        builder.Property(x => x.LastFourDigits).HasMaxLength(4).IsRequired();
-        builder.Property(x => x.CardToken).HasMaxLength(100);
-        builder.Property(x => x.CardType).HasMaxLength(20);
+        builder.Property(x => x.MaskedCard).IsCode(19).IsRequired();
+        builder.Property(x => x.BinNumber).IsCode(6).IsRequired();
+        builder.Property(x => x.LastFourDigits).IsCode(4).IsRequired();
+        builder.Property(x => x.CardToken).IsCode(100);
+        builder.Property(x => x.CardType).HasMaxLength(20).IsUnicode(false);
         builder.Property(x => x.CardFamily).HasMaxLength(50);
-        builder.Property(x => x.CountryCode).HasMaxLength(2);
+        builder.Property(x => x.CountryCode).IsCode(2);
 
         builder.HasOne<PaymentAttempt>()
             .WithOne(x => x.CardDetail)
             .HasForeignKey<PaymentCardDetail>(x => x.PaymentAttemptId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .OnDelete(DeleteBehavior.Restrict)
+            .HasConstraintName("FK_PaymentCardDetail_PaymentAttempt");
+
+        builder.HasIndex(x => x.PaymentAttemptId).IsUnique()
+            .HasDatabaseName("UX_PaymentCardDetail_PaymentAttemptId");
     }
 }

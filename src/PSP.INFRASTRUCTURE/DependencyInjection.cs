@@ -15,7 +15,7 @@ namespace PSP.INFRASTRUCTURE
         public static IServiceCollection AddInfrastructure(this IServiceCollection services, string connectionString)
         {
             services.AddDbContext<PspDbContext>(options => {
-                options.UseNpgsql(connectionString).UseSnakeCaseNamingConvention();
+                options.UseSqlServer(connectionString);
             });
 
             services.AddScoped<IPaymentRepository, PaymentRepository>();

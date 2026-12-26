@@ -19,10 +19,24 @@ var keycloak = builder.AddContainer("keycloak", "quay.io/keycloak/keycloak", "26
 
 var authority = ReferenceExpression.Create($"{keycloak.GetEndpoint("http")}/realms/enespay");
 
+var pspDatabase = builder.AddSqlServer("sqlserver")
+    .WithDataVolume("enespay-sqlserver-data")
+    .AddDatabase("dbPaymentGateway")
+    .WithCreationScript("""
+        IF DB_ID(N'dbPaymentGateway') IS NULL
+            CREATE DATABASE [dbPaymentGateway] COLLATE Latin1_General_100_CI_AS_SC;
+        GO
+        IF EXISTS (SELECT 1 FROM sys.databases WHERE name = N'dbPaymentGateway' AND is_read_committed_snapshot_on = 0)
+            ALTER DATABASE [dbPaymentGateway] SET READ_COMMITTED_SNAPSHOT ON WITH ROLLBACK IMMEDIATE;
+        GO
+        """);
+
 var api = builder.AddDotnetProject("psp-api", "../PSP.API/PSP.API.csproj", options => options.LaunchProfileName = "https")
     .WithEnvironment("Keycloak__Authority", authority)
+    .WithReference(pspDatabase, connectionName: "Default")
     .WithHttpHealthCheck("/api/health")
-    .WaitFor(keycloak);
+    .WaitFor(keycloak)
+    .WaitFor(pspDatabase);
 
 builder.AddDotnetProject("psp-web", "../PSP.WEB/PSP.WEB.csproj", options => options.LaunchProfileName = "https")
     .WithEnvironment("Keycloak__Authority", authority)

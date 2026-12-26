@@ -2,8 +2,8 @@
 using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 using PSP.INFRASTRUCTURE.Persistence;
 
 #nullable disable
@@ -17,674 +17,629 @@ namespace PSP.INFRASTRUCTURE.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.12")
-                .HasAnnotation("Relational:MaxIdentifierLength", 63);
+                .HasAnnotation("ProductVersion", "10.0.16")
+                .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
-            NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+            SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
             modelBuilder.Entity("PSP.APPLICATION.Idempotency.IdempotencyRecord", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("id");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at");
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<DateTimeOffset>("ExpiresAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("expires_at");
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<string>("Key")
                         .IsRequired()
                         .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
-                        .HasColumnName("key");
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("IdempotencyKey")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<Guid>("MerchantId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("merchant_id");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("RequestHash")
                         .IsRequired()
                         .HasMaxLength(64)
-                        .HasColumnType("character varying(64)")
-                        .HasColumnName("request_hash");
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("ResponseBody")
-                        .HasColumnType("jsonb")
-                        .HasColumnName("response_body");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("ResponseStatusCode")
-                        .HasColumnType("integer")
-                        .HasColumnName("response_status_code");
+                        .HasColumnType("int");
 
                     b.Property<string>("Status")
                         .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
-                        .HasColumnName("status");
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)");
 
-                    b.HasKey("Id")
-                        .HasName("pk_idempotency_records");
+                    b.HasKey("Id");
 
                     b.HasIndex("MerchantId", "Key")
                         .IsUnique()
-                        .HasDatabaseName("ix_idempotency_records_merchant_id_key");
+                        .HasDatabaseName("UX_IdempotencyRecord_MerchantId_IdempotencyKey");
 
-                    b.ToTable("idempotency_records", (string)null);
+                    b.ToTable("IdempotencyRecord", "platform", t =>
+                        {
+                            t.HasCheckConstraint("CK_IdempotencyRecord_ResponseBody", "ISJSON([ResponseBody]) = 1");
+                        });
                 });
 
             modelBuilder.Entity("PSP.DOMAIN.Models.ApiKey", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("id");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at");
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<string>("KeyHash")
                         .IsRequired()
                         .HasMaxLength(64)
-                        .HasColumnType("character varying(64)")
-                        .HasColumnName("key_hash");
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<Guid>("MerchantId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("merchant_id");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Prefix")
                         .IsRequired()
                         .HasMaxLength(12)
-                        .HasColumnType("character varying(12)")
-                        .HasColumnName("prefix");
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(12)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<DateTimeOffset?>("RevokedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("revoked_at");
+                        .HasColumnType("datetimeoffset");
 
-                    b.HasKey("Id")
-                        .HasName("pk_api_keys");
+                    b.HasKey("Id");
 
                     b.HasIndex("KeyHash")
                         .IsUnique()
-                        .HasDatabaseName("ix_api_keys_key_hash");
+                        .HasDatabaseName("UX_ApiKey_KeyHash");
 
-                    b.HasIndex("MerchantId")
-                        .HasDatabaseName("ix_api_keys_merchant_id");
+                    b.HasIndex("MerchantId");
 
-                    b.ToTable("api_keys", (string)null);
+                    b.ToTable("ApiKey", "merchants");
                 });
 
             modelBuilder.Entity("PSP.DOMAIN.Models.Merchant", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("id");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at");
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
-                        .HasColumnType("character varying(100)")
-                        .HasColumnName("name");
+                        .HasColumnType("nvarchar(100)")
+                        .UseCollation("Turkish_100_CI_AS_SC");
 
                     b.Property<string>("Status")
                         .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
-                        .HasColumnName("status");
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)");
 
-                    b.HasKey("Id")
-                        .HasName("pk_merchants");
+                    b.HasKey("Id");
 
-                    b.ToTable("merchants", (string)null);
+                    b.ToTable("Merchant", "merchants");
                 });
 
             modelBuilder.Entity("PSP.DOMAIN.Models.MerchantDetails", b =>
                 {
                     b.Property<Guid>("MerchantId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("merchant_id");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("AddressLine")
                         .IsRequired()
                         .HasMaxLength(500)
-                        .HasColumnType("character varying(500)")
-                        .HasColumnName("address_line");
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<string>("City")
                         .IsRequired()
                         .HasMaxLength(100)
-                        .HasColumnType("character varying(100)")
-                        .HasColumnName("city");
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("CountryCode")
                         .IsRequired()
                         .HasMaxLength(2)
-                        .HasColumnType("character varying(2)")
-                        .HasColumnName("country_code");
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(2)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at");
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<string>("District")
                         .IsRequired()
                         .HasMaxLength(100)
-                        .HasColumnType("character varying(100)")
-                        .HasColumnName("district");
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasMaxLength(254)
-                        .HasColumnType("character varying(254)")
-                        .HasColumnName("email");
+                        .HasColumnType("nvarchar(254)");
 
                     b.Property<string>("LegalName")
                         .IsRequired()
                         .HasMaxLength(200)
-                        .HasColumnType("character varying(200)")
-                        .HasColumnName("legal_name");
+                        .HasColumnType("nvarchar(200)")
+                        .UseCollation("Turkish_100_CI_AS_SC");
 
                     b.Property<string>("Mcc")
                         .IsRequired()
                         .HasMaxLength(4)
-                        .HasColumnType("character varying(4)")
-                        .HasColumnName("mcc");
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(4)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("Phone")
                         .IsRequired()
                         .HasMaxLength(16)
-                        .HasColumnType("character varying(16)")
-                        .HasColumnName("phone");
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("PostalCode")
                         .IsRequired()
                         .HasMaxLength(10)
-                        .HasColumnType("character varying(10)")
-                        .HasColumnName("postal_code");
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("updated_at");
+                        .HasColumnType("datetimeoffset");
 
-                    b.HasKey("MerchantId")
-                        .HasName("pk_merchant_details");
+                    b.HasKey("MerchantId");
 
-                    b.ToTable("merchant_details", (string)null);
+                    b.ToTable("MerchantDetails", "merchants");
                 });
 
             modelBuilder.Entity("PSP.DOMAIN.Models.Payment", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("id");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("CaptureMethod")
                         .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
-                        .HasColumnName("capture_method");
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)");
 
                     b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at");
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<string>("Description")
                         .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
-                        .HasColumnName("description");
+                        .HasColumnType("nvarchar(255)");
 
                     b.Property<DateTimeOffset>("ExpiresAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("expires_at");
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<Guid>("MerchantId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("merchant_id");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("MerchantOrderId")
                         .IsRequired()
                         .HasMaxLength(50)
-                        .HasColumnType("character varying(50)")
-                        .HasColumnName("merchant_order_id");
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(50)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("PaymentChannel")
                         .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
-                        .HasColumnName("payment_channel");
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)");
 
                     b.Property<string>("Status")
                         .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
-                        .HasColumnName("status");
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)");
 
-                    b.HasKey("Id")
-                        .HasName("pk_payments");
+                    b.HasKey("Id");
 
-                    b.HasIndex("MerchantId", "CreatedAt")
-                        .HasDatabaseName("ix_payments_merchant_id_created_at");
+                    b.HasIndex("MerchantId", "CreatedAt");
 
-                    b.HasIndex("MerchantId", "MerchantOrderId")
-                        .HasDatabaseName("ix_payments_merchant_id_merchant_order_id");
+                    b.HasIndex("MerchantId", "MerchantOrderId");
 
-                    b.ToTable("payments", (string)null);
+                    b.ToTable("Payment", "payments");
                 });
 
             modelBuilder.Entity("PSP.DOMAIN.Models.PaymentAddress", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("id");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("AddressLine1")
                         .IsRequired()
                         .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
-                        .HasColumnName("address_line1");
+                        .HasColumnType("nvarchar(255)");
 
                     b.Property<string>("AddressLine2")
                         .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
-                        .HasColumnName("address_line2");
+                        .HasColumnType("nvarchar(255)");
 
                     b.Property<string>("AddressType")
                         .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
-                        .HasColumnName("address_type");
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)");
 
                     b.Property<string>("City")
                         .IsRequired()
                         .HasMaxLength(100)
-                        .HasColumnType("character varying(100)")
-                        .HasColumnName("city");
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("ContactName")
                         .IsRequired()
                         .HasMaxLength(200)
-                        .HasColumnType("character varying(200)")
-                        .HasColumnName("contact_name");
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<string>("CountryCode")
                         .IsRequired()
                         .HasMaxLength(2)
-                        .HasColumnType("character varying(2)")
-                        .HasColumnName("country_code");
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(2)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("District")
                         .HasMaxLength(100)
-                        .HasColumnType("character varying(100)")
-                        .HasColumnName("district");
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<Guid>("PaymentId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("payment_id");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("PhoneNumber")
                         .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
-                        .HasColumnName("phone_number");
+                        .HasColumnType("nvarchar(20)");
 
                     b.Property<string>("PostalCode")
                         .HasMaxLength(10)
-                        .HasColumnType("character varying(10)")
-                        .HasColumnName("postal_code");
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<string>("State")
                         .HasMaxLength(100)
-                        .HasColumnType("character varying(100)")
-                        .HasColumnName("state");
+                        .HasColumnType("nvarchar(100)");
 
-                    b.HasKey("Id")
-                        .HasName("pk_payment_addresses");
+                    b.HasKey("Id");
 
                     b.HasIndex("PaymentId", "AddressType")
                         .IsUnique()
-                        .HasDatabaseName("ix_payment_addresses_payment_id_address_type");
+                        .HasDatabaseName("UX_PaymentAddress_PaymentId_AddressType");
 
-                    b.ToTable("payment_addresses", (string)null);
+                    b.ToTable("PaymentAddress", "payments");
                 });
 
             modelBuilder.Entity("PSP.DOMAIN.Models.PaymentAttempt", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("id");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<int>("AttemptNumber")
-                        .HasColumnType("integer")
-                        .HasColumnName("attempt_number");
+                        .HasColumnType("int");
 
                     b.Property<DateTimeOffset?>("CompletedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("completed_at");
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at");
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<string>("FailureCode")
                         .HasMaxLength(50)
-                        .HasColumnType("character varying(50)")
-                        .HasColumnName("failure_code");
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(50)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("FailureMessage")
                         .HasMaxLength(500)
-                        .HasColumnType("character varying(500)")
-                        .HasColumnName("failure_message");
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<Guid>("PaymentId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("payment_id");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("PaymentMethod")
                         .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
-                        .HasColumnName("payment_method");
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)");
 
                     b.Property<Guid?>("ProviderId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("provider_id");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Status")
                         .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
-                        .HasColumnName("status");
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)");
 
                     b.Property<Guid?>("VirtualPosId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("virtual_pos_id");
+                        .HasColumnType("uniqueidentifier");
 
-                    b.HasKey("Id")
-                        .HasName("pk_payment_attempts");
+                    b.HasKey("Id");
 
                     b.HasIndex("PaymentId", "AttemptNumber")
                         .IsUnique()
-                        .HasDatabaseName("ix_payment_attempts_payment_id_attempt_number");
+                        .HasDatabaseName("UX_PaymentAttempt_PaymentId_AttemptNumber");
 
-                    b.ToTable("payment_attempts", (string)null);
+                    b.ToTable("PaymentAttempt", "payments");
                 });
 
             modelBuilder.Entity("PSP.DOMAIN.Models.PaymentCardDetail", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("id");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("BinNumber")
                         .IsRequired()
                         .HasMaxLength(6)
-                        .HasColumnType("character varying(6)")
-                        .HasColumnName("bin_number");
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(6)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("CardBrand")
                         .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
-                        .HasColumnName("card_brand");
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)");
 
                     b.Property<string>("CardFamily")
                         .HasMaxLength(50)
-                        .HasColumnType("character varying(50)")
-                        .HasColumnName("card_family");
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("CardToken")
                         .HasMaxLength(100)
-                        .HasColumnType("character varying(100)")
-                        .HasColumnName("card_token");
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(100)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("CardType")
                         .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
-                        .HasColumnName("card_type");
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(20)");
 
                     b.Property<string>("CountryCode")
                         .HasMaxLength(2)
-                        .HasColumnType("character varying(2)")
-                        .HasColumnName("country_code");
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(2)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at");
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<bool?>("IsCommercialCard")
-                        .HasColumnType("boolean")
-                        .HasColumnName("is_commercial_card");
+                        .HasColumnType("bit");
 
                     b.Property<Guid?>("IssuerBankId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("issuer_bank_id");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("LastFourDigits")
                         .IsRequired()
                         .HasMaxLength(4)
-                        .HasColumnType("character varying(4)")
-                        .HasColumnName("last_four_digits");
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(4)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("MaskedCard")
                         .IsRequired()
                         .HasMaxLength(19)
-                        .HasColumnType("character varying(19)")
-                        .HasColumnName("masked_card");
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(19)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<Guid>("PaymentAttemptId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("payment_attempt_id");
+                        .HasColumnType("uniqueidentifier");
 
-                    b.HasKey("Id")
-                        .HasName("pk_payment_card_details");
+                    b.HasKey("Id");
 
                     b.HasIndex("PaymentAttemptId")
                         .IsUnique()
-                        .HasDatabaseName("ix_payment_card_details_payment_attempt_id");
+                        .HasDatabaseName("UX_PaymentCardDetail_PaymentAttemptId");
 
-                    b.ToTable("payment_card_details", (string)null);
+                    b.ToTable("PaymentCardDetail", "payments");
                 });
 
             modelBuilder.Entity("PSP.DOMAIN.Models.PaymentCustomer", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("id");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at");
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasMaxLength(254)
-                        .HasColumnType("character varying(254)")
-                        .HasColumnName("email");
+                        .HasColumnType("nvarchar(254)");
 
                     b.Property<string>("FirstName")
                         .IsRequired()
                         .HasMaxLength(100)
-                        .HasColumnType("character varying(100)")
-                        .HasColumnName("first_name");
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("IpAddress")
                         .HasMaxLength(45)
-                        .HasColumnType("character varying(45)")
-                        .HasColumnName("ip_address");
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(45)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("LastName")
                         .IsRequired()
                         .HasMaxLength(100)
-                        .HasColumnType("character varying(100)")
-                        .HasColumnName("last_name");
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<Guid>("PaymentId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("payment_id");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("PhoneNumber")
                         .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
-                        .HasColumnName("phone_number");
+                        .HasColumnType("nvarchar(20)");
 
-                    b.HasKey("Id")
-                        .HasName("pk_payment_customers");
+                    b.HasKey("Id");
 
                     b.HasIndex("PaymentId")
                         .IsUnique()
-                        .HasDatabaseName("ix_payment_customers_payment_id");
+                        .HasDatabaseName("UX_PaymentCustomer_PaymentId");
 
-                    b.ToTable("payment_customers", (string)null);
+                    b.ToTable("PaymentCustomer", "payments");
                 });
 
             modelBuilder.Entity("PSP.DOMAIN.Models.PaymentItem", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("id");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Category")
                         .HasMaxLength(100)
-                        .HasColumnType("character varying(100)")
-                        .HasColumnName("category");
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("Description")
                         .HasMaxLength(500)
-                        .HasColumnType("character varying(500)")
-                        .HasColumnName("description");
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<string>("ItemType")
                         .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
-                        .HasColumnName("item_type");
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)");
 
                     b.Property<string>("MerchantItemId")
                         .IsRequired()
                         .HasMaxLength(50)
-                        .HasColumnType("character varying(50)")
-                        .HasColumnName("merchant_item_id");
+                        .HasColumnType("nvarchar(50)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(200)
-                        .HasColumnType("character varying(200)")
-                        .HasColumnName("name");
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<Guid>("PaymentId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("payment_id");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<int>("Quantity")
-                        .HasColumnType("integer")
-                        .HasColumnName("quantity");
+                        .HasColumnType("int");
 
-                    b.HasKey("Id")
-                        .HasName("pk_payment_items");
+                    b.HasKey("Id");
 
-                    b.HasIndex("PaymentId")
-                        .HasDatabaseName("ix_payment_items_payment_id");
+                    b.HasIndex("PaymentId");
 
-                    b.ToTable("payment_items", (string)null);
+                    b.ToTable("PaymentItem", "payments");
                 });
 
             modelBuilder.Entity("PSP.DOMAIN.Models.Transaction", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("id");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("AuthCode")
                         .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
-                        .HasColumnName("auth_code");
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(20)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<DateTimeOffset?>("CompletedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("completed_at");
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at");
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<Guid?>("ParentTransactionId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("parent_transaction_id");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("PaymentAttemptId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("payment_attempt_id");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("ProviderReference")
                         .HasMaxLength(100)
-                        .HasColumnType("character varying(100)")
-                        .HasColumnName("provider_reference");
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(100)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("ProviderTransactionId")
                         .HasMaxLength(100)
-                        .HasColumnType("character varying(100)")
-                        .HasColumnName("provider_transaction_id");
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(100)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("ResponseCode")
                         .HasMaxLength(50)
-                        .HasColumnType("character varying(50)")
-                        .HasColumnName("response_code");
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(50)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("ResponseMessage")
                         .HasMaxLength(500)
-                        .HasColumnType("character varying(500)")
-                        .HasColumnName("response_message");
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<string>("Rrn")
                         .HasMaxLength(50)
-                        .HasColumnType("character varying(50)")
-                        .HasColumnName("rrn");
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(50)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<long>("Seq")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Seq"));
 
                     b.Property<string>("Stan")
                         .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
-                        .HasColumnName("stan");
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(20)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("Status")
                         .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
-                        .HasColumnName("status");
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)");
 
                     b.Property<string>("TransactionType")
                         .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
-                        .HasColumnName("transaction_type");
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)");
 
-                    b.HasKey("Id")
-                        .HasName("pk_transactions");
+                    b.HasKey("Id");
 
-                    b.HasIndex("ParentTransactionId")
-                        .HasDatabaseName("ix_transactions_parent_transaction_id");
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasKey("Id"), false);
 
-                    b.HasIndex("PaymentAttemptId")
-                        .HasDatabaseName("ix_transactions_payment_attempt_id");
+                    b.HasIndex("ParentTransactionId");
 
-                    b.ToTable("transactions", (string)null);
+                    b.HasIndex("PaymentAttemptId");
+
+                    b.HasIndex("Seq")
+                        .IsUnique()
+                        .HasDatabaseName("UX_BankTransaction_Seq");
+
+                    SqlServerIndexBuilderExtensions.IsClustered(b.HasIndex("Seq"));
+
+                    b.ToTable("BankTransaction", "payments");
                 });
 
             modelBuilder.Entity("PSP.DOMAIN.Models.ApiKey", b =>
@@ -694,7 +649,7 @@ namespace PSP.INFRASTRUCTURE.Migrations
                         .HasForeignKey("MerchantId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("fk_api_keys_merchants_merchant_id");
+                        .HasConstraintName("FK_ApiKey_Merchant");
                 });
 
             modelBuilder.Entity("PSP.DOMAIN.Models.MerchantDetails", b =>
@@ -704,7 +659,7 @@ namespace PSP.INFRASTRUCTURE.Migrations
                         .HasForeignKey("PSP.DOMAIN.Models.MerchantDetails", "MerchantId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_merchant_details_merchants_merchant_id");
+                        .HasConstraintName("FK_MerchantDetails_Merchant");
                 });
 
             modelBuilder.Entity("PSP.DOMAIN.Models.Payment", b =>
@@ -714,106 +669,106 @@ namespace PSP.INFRASTRUCTURE.Migrations
                         .HasForeignKey("MerchantId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("fk_payments_merchants_merchant_id");
+                        .HasConstraintName("FK_Payment_Merchant");
 
                     b.OwnsOne("PSP.DOMAIN.Models.Money", "Amount", b1 =>
                         {
                             b1.Property<Guid>("PaymentId")
-                                .HasColumnType("uuid")
-                                .HasColumnName("id");
+                                .HasColumnType("uniqueidentifier");
 
                             b1.Property<long>("Amount")
                                 .HasColumnType("bigint")
-                                .HasColumnName("amount");
+                                .HasColumnName("Amount");
 
                             b1.Property<string>("Currency")
                                 .IsRequired()
                                 .HasMaxLength(3)
-                                .HasColumnType("character varying(3)")
-                                .HasColumnName("currency");
+                                .IsUnicode(false)
+                                .HasColumnType("varchar(3)")
+                                .HasColumnName("Currency")
+                                .UseCollation("Latin1_General_100_BIN2");
 
                             b1.HasKey("PaymentId");
 
-                            b1.ToTable("payments");
+                            b1.ToTable("Payment", "payments");
 
                             b1.WithOwner()
-                                .HasForeignKey("PaymentId")
-                                .HasConstraintName("fk_payments_payments_id");
+                                .HasForeignKey("PaymentId");
                         });
 
                     b.OwnsOne("PSP.DOMAIN.Models.Money", "AuthorizedAmount", b1 =>
                         {
                             b1.Property<Guid>("PaymentId")
-                                .HasColumnType("uuid")
-                                .HasColumnName("id");
+                                .HasColumnType("uniqueidentifier");
 
                             b1.Property<long>("Amount")
                                 .HasColumnType("bigint")
-                                .HasColumnName("authorized_amount");
+                                .HasColumnName("AuthorizedAmount");
 
                             b1.Property<string>("Currency")
                                 .IsRequired()
                                 .HasMaxLength(3)
-                                .HasColumnType("character varying(3)")
-                                .HasColumnName("authorized_currency");
+                                .IsUnicode(false)
+                                .HasColumnType("varchar(3)")
+                                .HasColumnName("AuthorizedCurrency")
+                                .UseCollation("Latin1_General_100_BIN2");
 
                             b1.HasKey("PaymentId");
 
-                            b1.ToTable("payments");
+                            b1.ToTable("Payment", "payments");
 
                             b1.WithOwner()
-                                .HasForeignKey("PaymentId")
-                                .HasConstraintName("fk_payments_payments_id");
+                                .HasForeignKey("PaymentId");
                         });
 
                     b.OwnsOne("PSP.DOMAIN.Models.Money", "CapturedAmount", b1 =>
                         {
                             b1.Property<Guid>("PaymentId")
-                                .HasColumnType("uuid")
-                                .HasColumnName("id");
+                                .HasColumnType("uniqueidentifier");
 
                             b1.Property<long>("Amount")
                                 .HasColumnType("bigint")
-                                .HasColumnName("captured_amount");
+                                .HasColumnName("CapturedAmount");
 
                             b1.Property<string>("Currency")
                                 .IsRequired()
                                 .HasMaxLength(3)
-                                .HasColumnType("character varying(3)")
-                                .HasColumnName("captured_currency");
+                                .IsUnicode(false)
+                                .HasColumnType("varchar(3)")
+                                .HasColumnName("CapturedCurrency")
+                                .UseCollation("Latin1_General_100_BIN2");
 
                             b1.HasKey("PaymentId");
 
-                            b1.ToTable("payments");
+                            b1.ToTable("Payment", "payments");
 
                             b1.WithOwner()
-                                .HasForeignKey("PaymentId")
-                                .HasConstraintName("fk_payments_payments_id");
+                                .HasForeignKey("PaymentId");
                         });
 
                     b.OwnsOne("PSP.DOMAIN.Models.Money", "RefundedAmount", b1 =>
                         {
                             b1.Property<Guid>("PaymentId")
-                                .HasColumnType("uuid")
-                                .HasColumnName("id");
+                                .HasColumnType("uniqueidentifier");
 
                             b1.Property<long>("Amount")
                                 .HasColumnType("bigint")
-                                .HasColumnName("refunded_amount");
+                                .HasColumnName("RefundedAmount");
 
                             b1.Property<string>("Currency")
                                 .IsRequired()
                                 .HasMaxLength(3)
-                                .HasColumnType("character varying(3)")
-                                .HasColumnName("refunded_currency");
+                                .IsUnicode(false)
+                                .HasColumnType("varchar(3)")
+                                .HasColumnName("RefundedCurrency")
+                                .UseCollation("Latin1_General_100_BIN2");
 
                             b1.HasKey("PaymentId");
 
-                            b1.ToTable("payments");
+                            b1.ToTable("Payment", "payments");
 
                             b1.WithOwner()
-                                .HasForeignKey("PaymentId")
-                                .HasConstraintName("fk_payments_payments_id");
+                                .HasForeignKey("PaymentId");
                         });
 
                     b.Navigation("Amount")
@@ -836,7 +791,7 @@ namespace PSP.INFRASTRUCTURE.Migrations
                         .HasForeignKey("PaymentId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("fk_payment_addresses_payments_payment_id");
+                        .HasConstraintName("FK_PaymentAddress_Payment");
                 });
 
             modelBuilder.Entity("PSP.DOMAIN.Models.PaymentAttempt", b =>
@@ -846,31 +801,31 @@ namespace PSP.INFRASTRUCTURE.Migrations
                         .HasForeignKey("PaymentId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("fk_payment_attempts_payments_payment_id");
+                        .HasConstraintName("FK_PaymentAttempt_Payment");
 
                     b.OwnsOne("PSP.DOMAIN.Models.Money", "RequestedAmount", b1 =>
                         {
                             b1.Property<Guid>("PaymentAttemptId")
-                                .HasColumnType("uuid")
-                                .HasColumnName("id");
+                                .HasColumnType("uniqueidentifier");
 
                             b1.Property<long>("Amount")
                                 .HasColumnType("bigint")
-                                .HasColumnName("requested_amount");
+                                .HasColumnName("RequestedAmount");
 
                             b1.Property<string>("Currency")
                                 .IsRequired()
                                 .HasMaxLength(3)
-                                .HasColumnType("character varying(3)")
-                                .HasColumnName("requested_currency");
+                                .IsUnicode(false)
+                                .HasColumnType("varchar(3)")
+                                .HasColumnName("RequestedCurrency")
+                                .UseCollation("Latin1_General_100_BIN2");
 
                             b1.HasKey("PaymentAttemptId");
 
-                            b1.ToTable("payment_attempts");
+                            b1.ToTable("PaymentAttempt", "payments");
 
                             b1.WithOwner()
-                                .HasForeignKey("PaymentAttemptId")
-                                .HasConstraintName("fk_payment_attempts_payment_attempts_id");
+                                .HasForeignKey("PaymentAttemptId");
                         });
 
                     b.Navigation("RequestedAmount")
@@ -884,7 +839,7 @@ namespace PSP.INFRASTRUCTURE.Migrations
                         .HasForeignKey("PSP.DOMAIN.Models.PaymentCardDetail", "PaymentAttemptId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("fk_payment_card_details_payment_attempts_payment_attempt_id");
+                        .HasConstraintName("FK_PaymentCardDetail_PaymentAttempt");
                 });
 
             modelBuilder.Entity("PSP.DOMAIN.Models.PaymentCustomer", b =>
@@ -894,7 +849,7 @@ namespace PSP.INFRASTRUCTURE.Migrations
                         .HasForeignKey("PSP.DOMAIN.Models.PaymentCustomer", "PaymentId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("fk_payment_customers_payments_payment_id");
+                        .HasConstraintName("FK_PaymentCustomer_Payment");
                 });
 
             modelBuilder.Entity("PSP.DOMAIN.Models.PaymentItem", b =>
@@ -904,106 +859,106 @@ namespace PSP.INFRASTRUCTURE.Migrations
                         .HasForeignKey("PaymentId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("fk_payment_items_payments_payment_id");
+                        .HasConstraintName("FK_PaymentItem_Payment");
 
                     b.OwnsOne("PSP.DOMAIN.Models.Money", "DiscountAmount", b1 =>
                         {
                             b1.Property<Guid>("PaymentItemId")
-                                .HasColumnType("uuid")
-                                .HasColumnName("id");
+                                .HasColumnType("uniqueidentifier");
 
                             b1.Property<long>("Amount")
                                 .HasColumnType("bigint")
-                                .HasColumnName("discount_amount");
+                                .HasColumnName("DiscountAmount");
 
                             b1.Property<string>("Currency")
                                 .IsRequired()
                                 .HasMaxLength(3)
-                                .HasColumnType("character varying(3)")
-                                .HasColumnName("discount_currency");
+                                .IsUnicode(false)
+                                .HasColumnType("varchar(3)")
+                                .HasColumnName("DiscountCurrency")
+                                .UseCollation("Latin1_General_100_BIN2");
 
                             b1.HasKey("PaymentItemId");
 
-                            b1.ToTable("payment_items");
+                            b1.ToTable("PaymentItem", "payments");
 
                             b1.WithOwner()
-                                .HasForeignKey("PaymentItemId")
-                                .HasConstraintName("fk_payment_items_payment_items_id");
+                                .HasForeignKey("PaymentItemId");
                         });
 
                     b.OwnsOne("PSP.DOMAIN.Models.Money", "TaxAmount", b1 =>
                         {
                             b1.Property<Guid>("PaymentItemId")
-                                .HasColumnType("uuid")
-                                .HasColumnName("id");
+                                .HasColumnType("uniqueidentifier");
 
                             b1.Property<long>("Amount")
                                 .HasColumnType("bigint")
-                                .HasColumnName("tax_amount");
+                                .HasColumnName("TaxAmount");
 
                             b1.Property<string>("Currency")
                                 .IsRequired()
                                 .HasMaxLength(3)
-                                .HasColumnType("character varying(3)")
-                                .HasColumnName("tax_currency");
+                                .IsUnicode(false)
+                                .HasColumnType("varchar(3)")
+                                .HasColumnName("TaxCurrency")
+                                .UseCollation("Latin1_General_100_BIN2");
 
                             b1.HasKey("PaymentItemId");
 
-                            b1.ToTable("payment_items");
+                            b1.ToTable("PaymentItem", "payments");
 
                             b1.WithOwner()
-                                .HasForeignKey("PaymentItemId")
-                                .HasConstraintName("fk_payment_items_payment_items_id");
+                                .HasForeignKey("PaymentItemId");
                         });
 
                     b.OwnsOne("PSP.DOMAIN.Models.Money", "TotalAmount", b1 =>
                         {
                             b1.Property<Guid>("PaymentItemId")
-                                .HasColumnType("uuid")
-                                .HasColumnName("id");
+                                .HasColumnType("uniqueidentifier");
 
                             b1.Property<long>("Amount")
                                 .HasColumnType("bigint")
-                                .HasColumnName("total_amount");
+                                .HasColumnName("TotalAmount");
 
                             b1.Property<string>("Currency")
                                 .IsRequired()
                                 .HasMaxLength(3)
-                                .HasColumnType("character varying(3)")
-                                .HasColumnName("total_currency");
+                                .IsUnicode(false)
+                                .HasColumnType("varchar(3)")
+                                .HasColumnName("TotalCurrency")
+                                .UseCollation("Latin1_General_100_BIN2");
 
                             b1.HasKey("PaymentItemId");
 
-                            b1.ToTable("payment_items");
+                            b1.ToTable("PaymentItem", "payments");
 
                             b1.WithOwner()
-                                .HasForeignKey("PaymentItemId")
-                                .HasConstraintName("fk_payment_items_payment_items_id");
+                                .HasForeignKey("PaymentItemId");
                         });
 
                     b.OwnsOne("PSP.DOMAIN.Models.Money", "UnitAmount", b1 =>
                         {
                             b1.Property<Guid>("PaymentItemId")
-                                .HasColumnType("uuid")
-                                .HasColumnName("id");
+                                .HasColumnType("uniqueidentifier");
 
                             b1.Property<long>("Amount")
                                 .HasColumnType("bigint")
-                                .HasColumnName("unit_amount");
+                                .HasColumnName("UnitAmount");
 
                             b1.Property<string>("Currency")
                                 .IsRequired()
                                 .HasMaxLength(3)
-                                .HasColumnType("character varying(3)")
-                                .HasColumnName("unit_currency");
+                                .IsUnicode(false)
+                                .HasColumnType("varchar(3)")
+                                .HasColumnName("UnitCurrency")
+                                .UseCollation("Latin1_General_100_BIN2");
 
                             b1.HasKey("PaymentItemId");
 
-                            b1.ToTable("payment_items");
+                            b1.ToTable("PaymentItem", "payments");
 
                             b1.WithOwner()
-                                .HasForeignKey("PaymentItemId")
-                                .HasConstraintName("fk_payment_items_payment_items_id");
+                                .HasForeignKey("PaymentItemId");
                         });
 
                     b.Navigation("DiscountAmount")
@@ -1025,38 +980,38 @@ namespace PSP.INFRASTRUCTURE.Migrations
                         .WithMany()
                         .HasForeignKey("ParentTransactionId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .HasConstraintName("fk_transactions_transactions_parent_transaction_id");
+                        .HasConstraintName("FK_BankTransaction_ParentTransaction");
 
                     b.HasOne("PSP.DOMAIN.Models.PaymentAttempt", null)
                         .WithMany()
                         .HasForeignKey("PaymentAttemptId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("fk_transactions_payment_attempts_payment_attempt_id");
+                        .HasConstraintName("FK_BankTransaction_PaymentAttempt");
 
                     b.OwnsOne("PSP.DOMAIN.Models.Money", "Amount", b1 =>
                         {
                             b1.Property<Guid>("TransactionId")
-                                .HasColumnType("uuid")
-                                .HasColumnName("id");
+                                .HasColumnType("uniqueidentifier");
 
                             b1.Property<long>("Amount")
                                 .HasColumnType("bigint")
-                                .HasColumnName("amount");
+                                .HasColumnName("Amount");
 
                             b1.Property<string>("Currency")
                                 .IsRequired()
                                 .HasMaxLength(3)
-                                .HasColumnType("character varying(3)")
-                                .HasColumnName("currency");
+                                .IsUnicode(false)
+                                .HasColumnType("varchar(3)")
+                                .HasColumnName("Currency")
+                                .UseCollation("Latin1_General_100_BIN2");
 
                             b1.HasKey("TransactionId");
 
-                            b1.ToTable("transactions");
+                            b1.ToTable("BankTransaction", "payments");
 
                             b1.WithOwner()
-                                .HasForeignKey("TransactionId")
-                                .HasConstraintName("fk_transactions_transactions_id");
+                                .HasForeignKey("TransactionId");
                         });
 
                     b.Navigation("Amount")

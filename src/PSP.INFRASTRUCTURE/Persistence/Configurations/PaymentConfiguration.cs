@@ -8,83 +8,38 @@ namespace PSP.INFRASTRUCTURE.Persistence.Configurations
     {
         public void Configure(EntityTypeBuilder<Payment> builder)
         {
-            builder.ToTable("payments");
+            builder.ToTable("Payment", "payments");
             builder.HasKey(x => x.Id);
             builder.HasIndex(x => new { x.MerchantId, x.MerchantOrderId });
             builder.HasIndex(x => new { x.MerchantId, x.CreatedAt });
 
-            builder.OwnsOne(x => x.Amount, money =>
-            {
-                money.Property(x => x.Amount)
-                    .HasColumnName("amount");
+            builder.OwnsMoney(x => x.Amount, "Amount", "Currency");
 
-                money.Property(x => x.Currency)
-                    .HasColumnName("currency")
-                    .HasMaxLength(3)
-                    .IsRequired();
-            });
+            builder.OwnsMoney(x => x.CapturedAmount, "CapturedAmount", "CapturedCurrency");
 
-            builder.OwnsOne(x => x.CapturedAmount, money =>
-            {
-                money.Property(x => x.Amount)
-                    .HasColumnName("captured_amount");
-
-                money.Property(x => x.Currency)
-                    .HasColumnName("captured_currency")
-                    .HasMaxLength(3)
-                    .IsRequired();
-            });
-
-            builder.OwnsOne(x => x.RefundedAmount, money =>
-            {
-                money.Property(x => x.Amount)
-                    .HasColumnName("refunded_amount");
-
-                money.Property(x => x.Currency)
-                    .HasColumnName("refunded_currency")
-                    .HasMaxLength(3)
-                    .IsRequired();
-            });
+            builder.OwnsMoney(x => x.RefundedAmount, "RefundedAmount", "RefundedCurrency");
             
-            builder.OwnsOne(x => x.AuthorizedAmount, money =>
-            {
-                money.Property(x => x.Amount)
-                    .HasColumnName("authorized_amount");
+            builder.OwnsMoney(x => x.AuthorizedAmount, "AuthorizedAmount", "AuthorizedCurrency");
 
-                money.Property(x => x.Currency)
-                    .HasColumnName("authorized_currency")
-                    .HasMaxLength(3)
-                    .IsRequired();
-            });
-
-            builder.Property(x => x.Status)
-                .HasConversion<string>()
-                .HasMaxLength(20)
-                .IsRequired();
+            builder.Property(x => x.Status).IsStatus();
 
 
             builder.HasOne<Merchant>()
                 .WithMany()
                 .HasForeignKey(x => x.MerchantId)
-                .OnDelete(DeleteBehavior.Restrict);
+                .OnDelete(DeleteBehavior.Restrict)
+                .HasConstraintName("FK_Payment_Merchant");
 
-            builder.Property(x => x.MerchantOrderId)
-                .HasMaxLength(50)
+            builder.Property(x => x.MerchantOrderId).IsCode(50)
                 .IsRequired();
 
             builder.Ignore(x => x.RemainingRefundable);
 
             builder.Property(x => x.Description).HasMaxLength(255);
             
-            builder.Property(x => x.PaymentChannel)
-                .HasConversion<string>()
-                .HasMaxLength(20)
-                .IsRequired();
+            builder.Property(x => x.PaymentChannel).IsStatus();
             
-            builder.Property(x => x.CaptureMethod)
-                .HasConversion<string>()
-                .HasMaxLength(20)
-                .IsRequired();
+            builder.Property(x => x.CaptureMethod).IsStatus();
         }
     }
 }

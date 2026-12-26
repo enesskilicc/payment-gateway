@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
+
 
 namespace PSP.INFRASTRUCTURE.Persistence
 {
@@ -7,9 +7,11 @@ namespace PSP.INFRASTRUCTURE.Persistence
     {
         public static bool IsUniqueViolation(this DbUpdateException ex)
         {
-            if (ex.InnerException is PostgresException pg)
+            const int uniqueConstraintViolation = 2627;
+            const int uniqueIndexViolation = 2601;
+            if (ex.InnerException is Microsoft.Data.SqlClient.SqlException sql)
             {
-                return pg.SqlState == PostgresErrorCodes.UniqueViolation;
+                return sql.Number == uniqueConstraintViolation || sql.Number == uniqueIndexViolation;
             }
 
             return false;

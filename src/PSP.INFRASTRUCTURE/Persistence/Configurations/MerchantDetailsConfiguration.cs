@@ -8,20 +8,20 @@ public class MerchantDetailsConfiguration : IEntityTypeConfiguration<MerchantDet
 {
     public void Configure(EntityTypeBuilder<MerchantDetails> builder)
     {
-        builder.ToTable("merchant_details");
+        builder.ToTable("MerchantDetails", "merchants");
         builder.HasKey(merchantDetails => merchantDetails.MerchantId);
 
         builder.Property(x => x.LegalName)
-            .IsRequired().HasMaxLength(200);
+            .IsRequired().HasMaxLength(200).UseCollation(Collations.Turkish);
 
         builder.Property(x => x.Email)
             .IsRequired().HasMaxLength(254);
 
         builder.Property(x => x.Phone)
-            .IsRequired().HasMaxLength(16);
+            .IsRequired().IsCode(16);
 
         builder.Property(x => x.Mcc)
-            .IsRequired().HasMaxLength(4);
+            .IsRequired().IsCode(4);
 
         builder.Property(x => x.AddressLine)
             .IsRequired().HasMaxLength(500);
@@ -36,6 +36,6 @@ public class MerchantDetailsConfiguration : IEntityTypeConfiguration<MerchantDet
             .IsRequired().HasMaxLength(10);
 
         builder.Property(x => x.CountryCode)
-            .IsRequired().HasMaxLength(2);
+            .IsRequired().IsCode(2);
     }
 }

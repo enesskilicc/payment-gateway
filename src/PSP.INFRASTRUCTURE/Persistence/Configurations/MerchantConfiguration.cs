@@ -11,17 +11,20 @@ namespace PSP.INFRASTRUCTURE.Persistence.Configurations
     {
         public void Configure(EntityTypeBuilder<Merchant> builder)
         {
-            builder.ToTable("merchants");
+            builder.ToTable("Merchant","merchants");
             builder.HasKey(x => x.Id);
 
-            builder.HasOne(x => x.Details).WithOne().HasForeignKey<MerchantDetails>(x => x.MerchantId);
+            builder.HasOne(x => x.Details).WithOne().HasForeignKey<MerchantDetails>(x => x.MerchantId)
+                .HasConstraintName("FK_MerchantDetails_Merchant");
             builder.Property(x => x.Name)
                 .HasMaxLength(100)
+                .UseCollation("Turkish_100_CI_AS_SC")
                 .IsRequired();
 
             builder.Property(x => x.Status)
                 .HasConversion<string>()
-                .HasMaxLength(20)
+                .HasMaxLength(30)
+                .IsUnicode(false)
                 .IsRequired();
         }
     }
