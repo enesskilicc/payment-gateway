@@ -21,6 +21,8 @@ namespace PSP.DOMAIN.Models
         public Money AuthorizedAmount { get; private set; }
 
         public DateTimeOffset ExpiresAt { get; private set; }
+        
+        public byte[] RowVersion { get; private set; } = [];
 
         public PaymentCustomer? Customer { get; private set; }
 

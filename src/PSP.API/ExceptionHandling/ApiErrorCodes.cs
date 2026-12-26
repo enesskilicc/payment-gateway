@@ -7,5 +7,6 @@
         public const string InvalidIdempotencyKey = "invalid_idempotency_key";
         public const string IdempotencyKeyReused = "idempotency_key_reused";
         public const string IdempotencyRequestInProgress  = "idempotency_request_in_progress";
+        public const string ConcurrentModification  = "concurrent_modification";
     }
 }

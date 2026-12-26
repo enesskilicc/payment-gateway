@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using PSP.DOMAIN.Exceptions;
 
 namespace PSP.API.ExceptionHandling
@@ -20,6 +21,7 @@ namespace PSP.API.ExceptionHandling
             {
                 DomainValidationException => (StatusCodes.Status400BadRequest, "Geçersiz istek!"),
                 DomainConflictException => (StatusCodes.Status409Conflict, "İşlem mevcut durumla çakışıyor!"),
+                DbUpdateConcurrencyException => (StatusCodes.Status409Conflict, "İşlem daha önce gelmiş!"),
                 _ => (StatusCodes.Status500InternalServerError, "Sunucu hatası!")
 
             };
@@ -33,13 +35,21 @@ namespace PSP.API.ExceptionHandling
             {
                 Status = statusCode,
                 Title = title,
-                Detail = statusCode == StatusCodes.Status500InternalServerError
-                ? "İşleminiz gerçekleştirilirken beklenmeyen bir hata oluştu!"
-                : exception.Message
+                Detail = exception switch
+                {
+                    DbUpdateConcurrencyException => "Kayıt bu sırada başka bir istek tarafından değiştirildi. Aynı Idempotency-Key ile tekrar deneyin.",
+                    DomainException => exception.Message,
+                    _ => "İşleminiz gerçekleştirilirken beklenmeyen bir hata oluştu!"
+                }
+
             };
 
             if (exception is DomainException domainException)
                 problemDetails.Extensions["code"] = domainException.Code;
+            
+            else if (exception is DbUpdateConcurrencyException)
+                problemDetails.Extensions["code"] = ApiErrorCodes.ConcurrentModification;
+
 
             httpContext.Response.StatusCode = statusCode;
 

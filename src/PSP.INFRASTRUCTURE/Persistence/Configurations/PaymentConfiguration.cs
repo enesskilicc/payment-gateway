@@ -33,6 +33,8 @@ namespace PSP.INFRASTRUCTURE.Persistence.Configurations
             builder.Property(x => x.MerchantOrderId).IsCode(50)
                 .IsRequired();
 
+            builder.Property(x => x.RowVersion).IsRowVersion();
+
             builder.Ignore(x => x.RemainingRefundable);
 
             builder.Property(x => x.Description).HasMaxLength(255);
