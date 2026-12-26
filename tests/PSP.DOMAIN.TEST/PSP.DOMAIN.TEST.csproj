@@ -15,7 +15,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\PSP.DOMAIN\PSP.DOMAIN.csproj" />
+    <ProjectReference Include="..\..\src\PSP.DOMAIN\PSP.DOMAIN.csproj" />
   </ItemGroup>
 
   <ItemGroup>

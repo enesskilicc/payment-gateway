@@ -195,8 +195,8 @@ docker run -d --name paymentgateway-postgres \
 **3. Bağlantı bilgisini user-secrets'a ekle**
 
 ```bash
-dotnet user-secrets init --project PSP.API
-dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5433;Database=paymentgateway;Username=paymentgateway;Password=paymentgateway_dev" --project PSP.API
+dotnet user-secrets init --project src/PSP.API
+dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5433;Database=paymentgateway;Username=paymentgateway;Password=paymentgateway_dev" --project src/PSP.API
 ```
 
 Bağlantı bilgisi yoksa uygulama açılışta hata vererek durur (fail-fast).
@@ -204,13 +204,13 @@ Bağlantı bilgisi yoksa uygulama açılışta hata vererek durur (fail-fast).
 **4. Veritabanı şemasını oluştur**
 
 ```bash
-dotnet ef database update --project PSP.INFRASTRUCTURE --startup-project PSP.API
+dotnet ef database update --project src/PSP.INFRASTRUCTURE --startup-project src/PSP.API
 ```
 
 **5. API'yi çalıştır**
 
 ```bash
-dotnet run --project PSP.API
+dotnet run --project src/PSP.API
 ```
 
 API varsayılan olarak `http://localhost:5183` adresinde açılır (HTTPS profili: `https://localhost:7054`).
@@ -224,8 +224,8 @@ API varsayılan olarak `http://localhost:5183` adresinde açılır (HTTPS profil
 ### Yeni migration eklemek
 
 ```bash
-dotnet ef migrations add <MigrationAdi> --project PSP.INFRASTRUCTURE --startup-project PSP.API
-dotnet ef database update --project PSP.INFRASTRUCTURE --startup-project PSP.API
+dotnet ef migrations add <MigrationAdi> --project src/PSP.INFRASTRUCTURE --startup-project src/PSP.API
+dotnet ef database update --project src/PSP.INFRASTRUCTURE --startup-project src/PSP.API
 ```
 
 ### Testler

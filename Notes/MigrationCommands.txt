@@ -1,5 +1,5 @@
 #CREATE MIGRATION
-dotnet ef migrations add AddMerchantOrderIdToPayments --project PSP.INFRASTRUCTURE --startup-project PSP.API
+dotnet ef migrations add AddMerchantOrderIdToPayments --project src/PSP.INFRASTRUCTURE --startup-project src/PSP.API
 
 #APPLY MIGRATION
-dotnet ef database update --project PSP.INFRASTRUCTURE --startup-project PSP.API
+dotnet ef database update --project src/PSP.INFRASTRUCTURE --startup-project src/PSP.API
