@@ -8,13 +8,16 @@ namespace PSP.APPLICATION.ApiKeys
         private readonly IApiKeyRepository _apiKeyRepository;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMerchantRepository _merchantRepository;
+        private readonly TimeProvider _timeProvider;
 
 
-        public ApiKeyService(IApiKeyRepository apiKeyRepository, IUnitOfWork unitOfWork, IMerchantRepository merchantRepository)
+        public ApiKeyService(IApiKeyRepository apiKeyRepository, IUnitOfWork unitOfWork, IMerchantRepository merchantRepository,
+            TimeProvider timeProvider)
         {
             _apiKeyRepository = apiKeyRepository;
             _unitOfWork = unitOfWork;
             _merchantRepository = merchantRepository;
+            _timeProvider = timeProvider;
         }
 
 
@@ -27,7 +30,7 @@ namespace PSP.APPLICATION.ApiKeys
 
             merchant.EnsureActive();
 
-            var (apiKey, plainKey) = ApiKey.Generate(merchant.Id);
+            var (apiKey, plainKey) = ApiKey.Generate(merchant.Id, _timeProvider.GetUtcNow());
 
             await _apiKeyRepository.AddAsync(apiKey, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
@@ -42,7 +45,7 @@ namespace PSP.APPLICATION.ApiKeys
             if (apiKey is null)
                 return false;
 
-            apiKey.Revoke();
+            apiKey.Revoke(_timeProvider.GetUtcNow());
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             return true;

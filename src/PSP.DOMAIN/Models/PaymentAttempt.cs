@@ -1,4 +1,5 @@
 using PSP.DOMAIN.Enums;
+using PSP.DOMAIN.Exceptions;
 
 namespace PSP.DOMAIN.Models;
 
@@ -20,34 +21,37 @@ public class PaymentAttempt
 
     private PaymentAttempt() { }
 
-    public PaymentAttempt(Guid paymentId, int attemptNumber, PaymentMethod paymentMethod, Money requestedAmount)
+    public PaymentAttempt(Guid paymentId, int attemptNumber, PaymentMethod paymentMethod, Money requestedAmount,
+        DateTimeOffset now)
     {
-        Id = Guid.NewGuid();
+        Id = Guid.CreateVersion7();
         PaymentId = paymentId;
         AttemptNumber = attemptNumber;
         PaymentMethod = paymentMethod;
         RequestedAmount = requestedAmount;
         Status = PaymentAttemptStatus.Pending;
-        CreatedAt = DateTimeOffset.UtcNow;
+        CreatedAt = now;
     }
 
 
-    public void Succeed()
+    public void Succeed(DateTimeOffset now)
     {
         if (Status != PaymentAttemptStatus.Pending)
-            throw new InvalidOperationException("Payment attempt status is invalid.");
+            throw new DomainConflictException(DomainErrorCodes.PaymentAttemptAlreadyCompleted,
+                "Ödeme denemesi zaten sonuçlanmış!");
         
         Status = PaymentAttemptStatus.Succeeded;
-        CompletedAt =  DateTimeOffset.UtcNow;
+        CompletedAt = now;
     }
 
-    public void Fail(string code,string message)
+    public void Fail(string code, string message, DateTimeOffset now)
     {
         if (Status != PaymentAttemptStatus.Pending)
-            throw new InvalidOperationException("Payment attempt status is invalid.");
+            throw new DomainConflictException(DomainErrorCodes.PaymentAttemptAlreadyCompleted,
+                "Ödeme denemesi zaten sonuçlanmış!");
         
         Status = PaymentAttemptStatus.Failed;
-        CompletedAt =  DateTimeOffset.UtcNow;
+        CompletedAt = now;
         FailureCode = code;
         FailureMessage = message;
     }
@@ -57,7 +61,8 @@ public class PaymentAttempt
         ArgumentNullException.ThrowIfNull(cardDetail);
         
         if(CardDetail is not null)
-            throw new InvalidOperationException("Bu işlem için kart bilgisi zaten var!.");
+            throw new DomainConflictException(DomainErrorCodes.PaymentAttemptCardAlreadySet,
+                "Bu deneme için kart bilgisi zaten var!");
         
         CardDetail = cardDetail;
     }

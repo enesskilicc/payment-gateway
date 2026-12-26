@@ -12,7 +12,9 @@ namespace PSP.DOMAIN.Models
         public MerchantDetails? Details { get; private set; }
 
 
-        public Merchant(string name)
+        private Merchant() { }
+
+        public Merchant(string name, DateTimeOffset now)
         {
             if (string.IsNullOrWhiteSpace(name))
                 throw new DomainValidationException(DomainErrorCodes.InvalidMerchantName, "Merchant ismi geçersiz!");
@@ -20,10 +22,10 @@ namespace PSP.DOMAIN.Models
             if (name.Length > 100)
                 throw new DomainValidationException(DomainErrorCodes.InvalidMerchantName, "Merchant ismi çok uzun!");
 
-            Id = Guid.NewGuid();
+            Id = Guid.CreateVersion7();
             Name = name;
             Status = MerchantStatus.Active;
-            CreatedAt = DateTimeOffset.UtcNow;
+            CreatedAt = now;
         }
 
         public void Suspend()
@@ -60,17 +62,18 @@ namespace PSP.DOMAIN.Models
         }
 
         public void UpdateDetails(string legalName, string email, string phone, string mcc,
-            string addressLine, string district, string city, string postalCode, string countryCode)
+            string addressLine, string district, string city, string postalCode, string countryCode,
+            DateTimeOffset now)
         {
             if (Status == MerchantStatus.Deleted)
                 throw new DomainConflictException(DomainErrorCodes.MerchantAlreadyDeleted, "Silinmiş merchant'ın bilgileri güncellenemez!");
             if (Details is null)
                 Details = new MerchantDetails(Id, legalName, email, phone, mcc, addressLine, district, city,
                     postalCode,
-                    countryCode);
+                    countryCode, now);
             else
                 Details.Update(legalName, email, phone, mcc, addressLine, district, city, postalCode,
-                    countryCode);
+                    countryCode, now);
         }
     }
 }

@@ -14,31 +14,33 @@ namespace PSP.DOMAIN.Models
         public DateTimeOffset CreatedAt { get; private set; }
         public DateTimeOffset? RevokedAt { get; private set; }
 
-        private ApiKey(Guid merchantId, string keyHash, string prefix)
+        private ApiKey() { }
+
+        private ApiKey(Guid merchantId, string keyHash, string prefix, DateTimeOffset now)
         {
-            Id = Guid.NewGuid();
+            Id = Guid.CreateVersion7();
             MerchantId = merchantId;
             KeyHash = keyHash;
             Prefix = prefix;
-            CreatedAt = DateTimeOffset.UtcNow;
+            CreatedAt = now;
         }
 
-        public void Revoke()
+        public void Revoke(DateTimeOffset now)
         {
             if (RevokedAt is not null)
                 throw new DomainConflictException(DomainErrorCodes.ApiKeyAlreadyRevoked,"Key zaten iptal edilmiş!");
 
-            RevokedAt = DateTimeOffset.UtcNow;
+            RevokedAt = now;
         }
 
 
-        public static (ApiKey apiKey, string plainKey) Generate(Guid merchantId)
+        public static (ApiKey apiKey, string plainKey) Generate(Guid merchantId, DateTimeOffset now)
         {
             byte[] randomBytes = RandomNumberGenerator.GetBytes(32);
             string plainKey = "sk_test_" + Base64Url.EncodeToString(randomBytes);
             var hash = ComputeHash(plainKey);
             string prefix = plainKey.Substring(0, 12);
-            var apiKey = new ApiKey(merchantId, hash, prefix);
+            var apiKey = new ApiKey(merchantId, hash, prefix, now);
             return (apiKey, plainKey);
         }
 

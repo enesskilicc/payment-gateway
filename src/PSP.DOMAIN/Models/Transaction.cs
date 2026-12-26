@@ -1,4 +1,5 @@
 using PSP.DOMAIN.Enums;
+using PSP.DOMAIN.Exceptions;
 
 namespace PSP.DOMAIN.Models;
 
@@ -24,38 +25,41 @@ public class Transaction
     {
     }
 
-    public Transaction(Guid paymentAttemptId, TransactionType transactionType, Money amount, Guid? parentTransactionId = null)
+    public Transaction(Guid paymentAttemptId, TransactionType transactionType, Money amount, DateTimeOffset now,
+        Guid? parentTransactionId = null)
     {
-        Id = Guid.NewGuid();
+        Id = Guid.CreateVersion7();
         PaymentAttemptId = paymentAttemptId;
         ParentTransactionId = parentTransactionId;
         TransactionType = transactionType;
         Amount = amount;
         Status = TransactionStatus.Pending;
-        CreatedAt = DateTimeOffset.UtcNow;
+        CreatedAt = now;
     }
 
 
-    public void Succeed(ProviderResponse providerResponse)
+    public void Succeed(ProviderResponse providerResponse, DateTimeOffset now)
     {
         if (Status != TransactionStatus.Pending)
-            throw new InvalidOperationException("Transaction durumu uyuşmuyor!");
+            throw new DomainConflictException(DomainErrorCodes.TransactionAlreadyCompleted,
+                "Banka işlemi zaten sonuçlanmış!");
         
         Apply(providerResponse);
         
         Status = TransactionStatus.Succeeded;
-        CompletedAt = DateTimeOffset.UtcNow;
+        CompletedAt = now;
         
     }
 
-    public void Fail(ProviderResponse providerResponse)
+    public void Fail(ProviderResponse providerResponse, DateTimeOffset now)
     {
         if (Status != TransactionStatus.Pending)
-            throw new InvalidOperationException("Transaction durumu uyuşmuyor!");
+            throw new DomainConflictException(DomainErrorCodes.TransactionAlreadyCompleted,
+                "Banka işlemi zaten sonuçlanmış!");
         
         Apply(providerResponse);
         Status = TransactionStatus.Failed;
-        CompletedAt = DateTimeOffset.UtcNow;
+        CompletedAt = now;
     }
 
     private void Apply(ProviderResponse providerResponse)

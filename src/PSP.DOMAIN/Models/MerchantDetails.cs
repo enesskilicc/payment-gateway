@@ -24,17 +24,19 @@ public partial class MerchantDetails
     }
 
     public MerchantDetails(Guid merchantId, string legalName, string email, string phone, string mcc,
-        string addressLine, string district, string city, string postalCode, string countryCode)
+        string addressLine, string district, string city, string postalCode, string countryCode,
+        DateTimeOffset now)
     {
         MerchantId = merchantId;
-        CreatedAt = DateTimeOffset.UtcNow;
+        CreatedAt = now;
 
-        Update(legalName, email, phone, mcc, addressLine, district, city, postalCode, countryCode);
+        Update(legalName, email, phone, mcc, addressLine, district, city, postalCode, countryCode, now);
     }
 
 
     public void Update(string legalName, string email, string phone, string mcc,
-        string addressLine, string district, string city, string postalCode, string countryCode)
+        string addressLine, string district, string city, string postalCode, string countryCode,
+        DateTimeOffset now)
     {
         string cleanLegalName = Guard.Required(legalName, 200, DomainErrorCodes.InvalidMerchantLegalName,
             "Ticari unvan boş olamaz ve en fazla 200 karakter olabilir.");
@@ -71,7 +73,7 @@ public partial class MerchantDetails
         City = cleanCity;
         PostalCode = cleanPostalCode;
         CountryCode = cleanCountryCode;
-        UpdatedAt = DateTimeOffset.UtcNow;
+        UpdatedAt = now;
     }
 
     [GeneratedRegex(@"^[0-9]{4}$")]

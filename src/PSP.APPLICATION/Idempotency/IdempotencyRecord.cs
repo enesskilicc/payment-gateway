@@ -4,14 +4,14 @@
     {
         private IdempotencyRecord() { }
 
-        public IdempotencyRecord(Guid merchantId, string key, string requestHash)
+        public IdempotencyRecord(Guid merchantId, string key, string requestHash, DateTimeOffset now)
         {
-            Id = Guid.NewGuid();
+            Id = Guid.CreateVersion7();
             MerchantId = merchantId;
             Key = key;
             RequestHash = requestHash;
             Status = IdempotencyStatus.InProgress;
-            CreatedAt = DateTimeOffset.UtcNow;
+            CreatedAt = now;
             ExpiresAt = CreatedAt.AddHours(24);
         }
         public Guid Id { get; private set; }

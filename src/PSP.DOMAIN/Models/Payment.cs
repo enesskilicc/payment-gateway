@@ -40,7 +40,7 @@ namespace PSP.DOMAIN.Models
         }
 
         public Payment(Guid merchantId, Money amount, string merchantOrderId, CaptureMethod captureMethod,
-            PaymentChannel paymentChannel, string? description = null)
+            PaymentChannel paymentChannel, DateTimeOffset now, string? description = null)
         {
             if (amount is null)
                 throw new ArgumentNullException(nameof(amount), "Tutar bilgisi eksik!");
@@ -52,11 +52,11 @@ namespace PSP.DOMAIN.Models
             var cleanDescription = Guard.Optional(description, 255, DomainErrorCodes.InvalidDescription,
                 "Açıklama metni en fazla 255 karakter olabilir!");
 
-            Id = Guid.NewGuid();
+            Id = Guid.CreateVersion7();
             MerchantId = merchantId;
             Amount = amount;
             Status = PaymentStatus.Pending;
-            CreatedAt = DateTimeOffset.UtcNow;
+            CreatedAt = now;
             CapturedAmount = new Money(0, amount.Currency);
             RefundedAmount = new Money(0, amount.Currency);
             MerchantOrderId = merchantOrderId;
@@ -113,7 +113,7 @@ namespace PSP.DOMAIN.Models
         }
 
 
-        public void EnsureConfirmable()
+        public void EnsureConfirmable(DateTimeOffset now)
         {
             if (Status == PaymentStatus.Expired)
                 throw new DomainConflictException(DomainErrorCodes.PaymentExpired, "Ödeme süresi dolmuş!");
@@ -122,7 +122,7 @@ namespace PSP.DOMAIN.Models
                 throw new DomainConflictException(DomainErrorCodes.PaymentNotAuthorizable,
                     "Onaya uygun olmayan işlem!");
 
-            if (ExpiresAt < DateTimeOffset.UtcNow)
+            if (ExpiresAt < now)
                 throw new DomainConflictException(DomainErrorCodes.PaymentExpired, "Ödeme süresi dolmuş!");
         }
 
@@ -206,9 +206,9 @@ namespace PSP.DOMAIN.Models
             _addresses.Add(address);
         }
 
-        public PaymentAttempt StartPaymentAttempt(PaymentMethod paymentMethod)
+        public PaymentAttempt StartPaymentAttempt(PaymentMethod paymentMethod, DateTimeOffset now)
         {
-            var attempt = new PaymentAttempt(Id,(_paymentAttempts.Count + 1), paymentMethod,Amount);
+            var attempt = new PaymentAttempt(Id, _paymentAttempts.Count + 1, paymentMethod, Amount, now);
             _paymentAttempts.Add(attempt);
             return attempt;
         }
@@ -224,7 +224,8 @@ namespace PSP.DOMAIN.Models
         public void Expire(DateTimeOffset now)
         {
             if (!IsExpired(now))
-                throw new InvalidOperationException("Süresi dolmamış ödeme Expired yapılamaz.");
+                throw new DomainConflictException(DomainErrorCodes.PaymentNotExpired,
+                    "Süresi dolmamış ödeme Expired yapılamaz!");
 
             Status = PaymentStatus.Expired;
         }

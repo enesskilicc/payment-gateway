@@ -23,17 +23,17 @@ public partial class PaymentCardDetail
 
     private PaymentCardDetail() { }
 
-    public PaymentCardDetail(Guid paymentAttemptId, string cardNumber)
+    public PaymentCardDetail(Guid paymentAttemptId, string cardNumber, DateTimeOffset now)
     {
         VerifyCardNum(cardNumber);
 
-        Id = Guid.NewGuid();
+        Id = Guid.CreateVersion7();
         PaymentAttemptId = paymentAttemptId;
         BinNumber = cardNumber[..6];
         LastFourDigits = cardNumber[^4..];
         MaskedCard = MaskCardNum(cardNumber);
         CardBrand = DecideCardBrand(cardNumber);
-        CreatedAt = DateTimeOffset.UtcNow;
+        CreatedAt = now;
     }
 
     [GeneratedRegex(@"\A[0-9]{12,19}\z")]

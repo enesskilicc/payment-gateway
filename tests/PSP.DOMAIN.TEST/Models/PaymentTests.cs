@@ -6,11 +6,13 @@ namespace PSP.DOMAIN.TEST.Models
 {
     public class PaymentTests
     {
+        private static readonly DateTimeOffset Now = new(2026, 12, 17, 9, 0, 0, TimeSpan.Zero);
+
         private static Payment CreatePayment()
         {
             var merchantId = Guid.NewGuid();
             var amount = new Money(100, "TRY");
-            var payment = new Payment(merchantId, amount,"ORDER-123456",CaptureMethod.Manual,PaymentChannel.Mobile,"");
+            var payment = new Payment(merchantId, amount,"ORDER-123456",CaptureMethod.Manual,PaymentChannel.Mobile, Now, "");
 
             return payment;
         }
@@ -22,7 +24,7 @@ namespace PSP.DOMAIN.TEST.Models
             var merchantId = Guid.NewGuid();
             var amount = new Money(minorUnit, "TRY");
 
-            var ex = Assert.Throws<DomainValidationException>(() => new Payment(merchantId, amount, "ORDER-123456",CaptureMethod.Manual,PaymentChannel.Mobile,""));
+            var ex = Assert.Throws<DomainValidationException>(() => new Payment(merchantId, amount, "ORDER-123456",CaptureMethod.Manual,PaymentChannel.Mobile, Now, ""));
             Assert.Equal(DomainErrorCodes.InvalidAmount, ex.Code);
 
         }
@@ -32,7 +34,7 @@ namespace PSP.DOMAIN.TEST.Models
         {
             var merchantId = Guid.NewGuid();
 
-            Assert.Throws<ArgumentNullException>(() => new Payment(merchantId, null!, "ORDER-123456",CaptureMethod.Manual,PaymentChannel.Mobile,""));
+            Assert.Throws<ArgumentNullException>(() => new Payment(merchantId, null!, "ORDER-123456",CaptureMethod.Manual,PaymentChannel.Mobile, Now, ""));
         }
 
 
@@ -41,7 +43,7 @@ namespace PSP.DOMAIN.TEST.Models
         {
             var merchantId = Guid.NewGuid();
             var amount = new Money(100, "TRY");
-            var payment = new Payment(merchantId, amount, "ORDER-123456",CaptureMethod.Manual,PaymentChannel.Mobile,"");
+            var payment = new Payment(merchantId, amount, "ORDER-123456",CaptureMethod.Manual,PaymentChannel.Mobile, Now, "");
 
             Assert.NotEqual(Guid.Empty, payment.Id);
             Assert.Equal(PaymentStatus.Pending, payment.Status);
@@ -254,7 +256,7 @@ namespace PSP.DOMAIN.TEST.Models
         {
             var merchantId = Guid.NewGuid();
             var amount = new Money(100, "TRY");
-            var payment = new Payment(merchantId, amount, "ORDER-123456",CaptureMethod.Manual,PaymentChannel.Mobile,"");
+            var payment = new Payment(merchantId, amount, "ORDER-123456",CaptureMethod.Manual,PaymentChannel.Mobile, Now, "");
             payment.Authorize();
             payment.Capture(new Money(60, "TRY"));
 
@@ -267,7 +269,7 @@ namespace PSP.DOMAIN.TEST.Models
         {
             var merchantId = Guid.NewGuid();
             var amount = new Money(60, "TRY");
-            var payment = new Payment(merchantId, amount, "ORDER-123456",CaptureMethod.Manual,PaymentChannel.Mobile,"");
+            var payment = new Payment(merchantId, amount, "ORDER-123456",CaptureMethod.Manual,PaymentChannel.Mobile, Now, "");
 
             var newAmount = new Money(150, "TRY");
             payment.Authorize();
@@ -280,7 +282,7 @@ namespace PSP.DOMAIN.TEST.Models
         {
             var merchantId = Guid.NewGuid();
             var amount = new Money(100, "TRY");
-            var payment = new Payment(merchantId, amount, "ORDER-123456",CaptureMethod.Manual,PaymentChannel.Mobile,"");
+            var payment = new Payment(merchantId, amount, "ORDER-123456",CaptureMethod.Manual,PaymentChannel.Mobile, Now, "");
             payment.Authorize();
             payment.Capture(amount);
 
@@ -298,7 +300,7 @@ namespace PSP.DOMAIN.TEST.Models
         {
             var merchantId = Guid.NewGuid();
             var amount = new Money(100, "TRY");
-            var payment = new Payment(merchantId, amount, "ORDER-123456",CaptureMethod.Manual,PaymentChannel.Mobile,"");
+            var payment = new Payment(merchantId, amount, "ORDER-123456",CaptureMethod.Manual,PaymentChannel.Mobile, Now, "");
             payment.Authorize();
             payment.Capture(amount);
             var ref1 = new Money(30, "TRY");
@@ -315,7 +317,7 @@ namespace PSP.DOMAIN.TEST.Models
         {
             var merchantId = Guid.NewGuid();
             var amount = new Money(100, "TRY");
-            var payment = new Payment(merchantId, amount, "ORDER-123456",CaptureMethod.Manual,PaymentChannel.Mobile,"");
+            var payment = new Payment(merchantId, amount, "ORDER-123456",CaptureMethod.Manual,PaymentChannel.Mobile, Now, "");
             payment.Authorize();
             payment.Capture(amount);
 

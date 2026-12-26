@@ -14,14 +14,17 @@ namespace PSP.APPLICATION.Payments
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMerchantRepository _merchantRepository;
         private readonly IPaymentProcessor _paymentProcessor;
+        private readonly TimeProvider _timeProvider;
 
         public PaymentService(IPaymentRepository paymentRepository, IUnitOfWork unitOfWork,
-            IMerchantRepository merchantRepository, IPaymentProcessor paymentProcessor)
+            IMerchantRepository merchantRepository, IPaymentProcessor paymentProcessor,
+            TimeProvider timeProvider)
         {
             _paymentRepository = paymentRepository;
             _unitOfWork = unitOfWork;
             _merchantRepository = merchantRepository;
             _paymentProcessor = paymentProcessor;
+            _timeProvider = timeProvider;
         }
 
         public async Task<PaymentResponse> CreateAsync(Guid merchantId, CreatePaymentRequest request,
@@ -30,9 +33,10 @@ namespace PSP.APPLICATION.Payments
             var merchant = await _merchantRepository.GetByIdAsync(merchantId, cancellationToken) ??
                            throw new InvalidOperationException($"Doğrulanmış merchant bulunamadı: {merchantId}");
             merchant.EnsureActive();
+            var now = _timeProvider.GetUtcNow();
             var money = new Money(request.Amount, request.Currency);
             var payment = new Payment(merchant.Id, money, request.MerchantOrderId, CaptureMethod.Manual,
-                PaymentChannel.Web, request.Description);
+                PaymentChannel.Web, now, request.Description);
             
             foreach (var item in request.BasketItems)
             {
@@ -63,14 +67,16 @@ namespace PSP.APPLICATION.Payments
                 request.Customer.LastName,
                 request.Customer.Email,
                 request.Customer.PhoneNumber,
-                request.Customer.IpAddress
+                request.Customer.IpAddress,
+                now
                 ));
 
-            var attempt = payment.StartPaymentAttempt(request.PaymentMethod.Type!.Value);
+            var attempt = payment.StartPaymentAttempt(request.PaymentMethod.Type!.Value, now);
             
             attempt.SetPaymentCardDetail(new PaymentCardDetail(
                 attempt.Id,
-                request.PaymentMethod.Card.CardNumber
+                request.PaymentMethod.Card.CardNumber,
+                now
                 ));
 
             await _paymentRepository.AddAsync(payment, cancellationToken);
@@ -103,7 +109,7 @@ namespace PSP.APPLICATION.Payments
             if (payment is null)
                 return null;
 
-            payment.EnsureConfirmable();
+            payment.EnsureConfirmable(_timeProvider.GetUtcNow());
 
             var authorizeResult = await _paymentProcessor.AuthorizeAsync(payment, cancellationToken);
 

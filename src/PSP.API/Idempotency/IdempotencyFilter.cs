@@ -20,14 +20,17 @@ namespace PSP.API.Idempotency
         private readonly IUnitOfWork _unitOfWork;
         private readonly IOptions<JsonOptions> _options;
         private readonly IOptions<IdempotencyOptions> _idempotencyOptions;
+        private readonly TimeProvider _timeProvider;
 
         public IdempotencyFilter(IIdempotencyRepository idempotencyRepository, IUnitOfWork unitOfWork,
-            IOptions<JsonOptions> options, IOptions<IdempotencyOptions> idempotencyOptions)
+            IOptions<JsonOptions> options, IOptions<IdempotencyOptions> idempotencyOptions,
+            TimeProvider timeProvider)
         {
             _idempotencyRepository = idempotencyRepository;
             _unitOfWork = unitOfWork;
             _options = options;
             _idempotencyOptions = idempotencyOptions;
+            _timeProvider = timeProvider;
         }
 
         public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
@@ -37,7 +40,9 @@ namespace PSP.API.Idempotency
 
             if (!context.HttpContext.Request.Headers.TryGetValue(HeaderName, out var values))
             {
-                await next();
+                context.Result = CreateProblem(context.HttpContext, "Geçersiz istek!",
+                    "Bu istek için Idempotency-Key başlığı zorunludur.", StatusCodes.Status400BadRequest,
+                    ApiErrorCodes.IdempotencyKeyRequired);
                 return;
             }
 
@@ -56,7 +61,7 @@ namespace PSP.API.Idempotency
             var cancellationToken = context.HttpContext.RequestAborted;
             var existingIdempotency = await _idempotencyRepository.GetAsync(merchantId, key, cancellationToken);
 
-            if (existingIdempotency is not null && existingIdempotency.ExpiresAt <= DateTimeOffset.UtcNow)
+            if (existingIdempotency is not null && existingIdempotency.ExpiresAt <= _timeProvider.GetUtcNow())
             {
                 await _idempotencyRepository.DeleteAsync(existingIdempotency.Id, cancellationToken);
                 existingIdempotency = null;
@@ -64,7 +69,7 @@ namespace PSP.API.Idempotency
 
             if (existingIdempotency is null)
             {
-                var record = new IdempotencyRecord(merchantId, key, requestHash);
+                var record = new IdempotencyRecord(merchantId, key, requestHash, _timeProvider.GetUtcNow());
                 try
                 {
                     await _idempotencyRepository.AddAsync(record, cancellationToken);

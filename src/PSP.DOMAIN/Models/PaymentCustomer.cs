@@ -13,15 +13,15 @@ public class PaymentCustomer
     public string? IpAddress { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; }
     private PaymentCustomer() { }
-    public PaymentCustomer(Guid paymentId, string firstName, string lastName, string email, string? phoneNumber, string? ipAddress)
+    public PaymentCustomer(Guid paymentId, string firstName, string lastName, string email, string? phoneNumber, string? ipAddress, DateTimeOffset now)
     {
-        Id = Guid.NewGuid();
+        Id = Guid.CreateVersion7();
         PaymentId = paymentId;
         FirstName = Guard.Required(firstName,100,DomainErrorCodes.InvalidFirstName,"Müşteri adı geçersiz!");
         LastName = Guard.Required(lastName,100,DomainErrorCodes.InvalidLastName,"Müşteri soyadı geçersiz!");
         Email = Guard.Required(email,254,DomainErrorCodes.InvalidCustomerEmail,"Müşteri e-posta adresi geçersiz!");
         PhoneNumber = Guard.Optional(phoneNumber,20,DomainErrorCodes.InvalidCustomerPhone,"Müşteri telefon numarası geçersiz!");
         IpAddress = Guard.Optional(ipAddress,45,DomainErrorCodes.InvalidCustomerIpAddress,"Müşteri ip adresi geçersiz!");
-        CreatedAt = DateTimeOffset.UtcNow;
+        CreatedAt = now;
     }
 }

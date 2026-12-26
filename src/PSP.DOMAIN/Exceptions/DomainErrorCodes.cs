@@ -24,6 +24,12 @@ namespace PSP.DOMAIN.Exceptions
         public const string PaymentNotRefundable = "payment_not_refundable";
         public const string PaymentAlreadyProcessed = "payment_already_processed";
         public const string PaymentExpired = "payment_expired";
+        public const string PaymentNotExpired = "payment_not_expired";
+
+        // PaymentAttempt, Transaction: durum
+        public const string PaymentAttemptAlreadyCompleted = "payment_attempt_already_completed";
+        public const string PaymentAttemptCardAlreadySet = "payment_attempt_card_already_set";
+        public const string TransactionAlreadyCompleted = "transaction_already_completed";
         
         // Merchant
         public const string InvalidMerchantName = "invalid_merchant_name";

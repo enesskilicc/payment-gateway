@@ -23,7 +23,7 @@ public class PaymentAddress
         string addressLine1, string? addressLine2, string? district, string city, string? state, string countryCode,
         string? postalCode)
     {
-        Id = Guid.NewGuid();
+        Id = Guid.CreateVersion7();
         PaymentId = paymentId;
         AddressType = addressType;
         ContactName = Guard.Required(contactName,200,DomainErrorCodes.InvalidContactName,"Müşteri kontak bilgisi geçersiz!");

@@ -5,10 +5,12 @@ namespace PSP.DOMAIN.TEST.Models
 {
     public class ApiKeyTest
     {
+        private static readonly DateTimeOffset Now = new(2026, 12, 17, 9, 0, 0, TimeSpan.Zero);
+
         [Fact]
         public void Generate_PlainKey_StartsWithPrefix()
         {
-            var (apiKey, plainKey) = ApiKey.Generate(Guid.NewGuid());
+            var (apiKey, plainKey) = ApiKey.Generate(Guid.NewGuid(), Now);
 
             Assert.StartsWith("sk_test_", plainKey);
         }
@@ -17,8 +19,8 @@ namespace PSP.DOMAIN.TEST.Models
         public void Generate_TwoCalls_ProduceDifferentKeys()
         {
             var merchantId = Guid.NewGuid();
-            var (_, plainKey) = ApiKey.Generate(merchantId);
-            var (_, plainKey2) = ApiKey.Generate(merchantId);
+            var (_, plainKey) = ApiKey.Generate(merchantId, Now);
+            var (_, plainKey2) = ApiKey.Generate(merchantId, Now);
 
             Assert.NotEqual(plainKey, plainKey2);
         }
@@ -26,7 +28,7 @@ namespace PSP.DOMAIN.TEST.Models
         [Fact]
         public void Generate_KeyHash_DoesNotContainPlainKey()
         {
-            var (apiKey, plainKey) = ApiKey.Generate(Guid.NewGuid());
+            var (apiKey, plainKey) = ApiKey.Generate(Guid.NewGuid(), Now);
 
             Assert.NotEqual(plainKey, apiKey.KeyHash);
 
@@ -36,7 +38,7 @@ namespace PSP.DOMAIN.TEST.Models
         [Fact]
         public void Generate_Prefix_IsFirst12CharsOfKey()
         {
-            var (apiKey, plainKey) = ApiKey.Generate(Guid.NewGuid());
+            var (apiKey, plainKey) = ApiKey.Generate(Guid.NewGuid(), Now);
 
             Assert.Equal(plainKey.Substring(0, 12), apiKey.Prefix);
         }
@@ -44,7 +46,7 @@ namespace PSP.DOMAIN.TEST.Models
         [Fact]
         public void Verify_CorrectKey_ReturnsTrue()
         {
-            var (apiKey, plainKey) = ApiKey.Generate(Guid.NewGuid());
+            var (apiKey, plainKey) = ApiKey.Generate(Guid.NewGuid(), Now);
 
             var result = apiKey.Verify(plainKey);
 
@@ -54,8 +56,8 @@ namespace PSP.DOMAIN.TEST.Models
         [Fact]
         public void Verify_WrongKey_ReturnsFalse()
         {
-            var (apiKey, _) = ApiKey.Generate(Guid.NewGuid());
-            var (_, otherKey) = ApiKey.Generate(Guid.NewGuid());
+            var (apiKey, _) = ApiKey.Generate(Guid.NewGuid(), Now);
+            var (_, otherKey) = ApiKey.Generate(Guid.NewGuid(), Now);
 
             var result = apiKey.Verify(otherKey);
 
@@ -67,7 +69,7 @@ namespace PSP.DOMAIN.TEST.Models
         [InlineData("")]
         public void Verify_EmptyKey_ReturnsFalse(string? candidateKey)
         {
-            var (apiKey, _) = ApiKey.Generate(Guid.NewGuid());
+            var (apiKey, _) = ApiKey.Generate(Guid.NewGuid(), Now);
 
             var result = apiKey.Verify(candidateKey);
 
@@ -78,20 +80,20 @@ namespace PSP.DOMAIN.TEST.Models
         [Fact]
         public void Revoke_ActiveKey_SetsRevokedAt()
         {
-            var (apiKey, _) = ApiKey.Generate(Guid.NewGuid());
+            var (apiKey, _) = ApiKey.Generate(Guid.NewGuid(), Now);
 
-            apiKey.Revoke();
+            apiKey.Revoke(Now);
 
-            Assert.NotNull(apiKey.RevokedAt);
+            Assert.Equal(Now, apiKey.RevokedAt);
 
         }
 
         [Fact]
         public void Verify_RevokedKey_ReturnsFalse()
         {
-            var (apiKey, plainKey) = ApiKey.Generate(Guid.NewGuid());
+            var (apiKey, plainKey) = ApiKey.Generate(Guid.NewGuid(), Now);
 
-            apiKey.Revoke();
+            apiKey.Revoke(Now);
 
             var result = apiKey.Verify(plainKey);
 
@@ -101,11 +103,11 @@ namespace PSP.DOMAIN.TEST.Models
         [Fact]
         public void Revoke_AlreadyRevoked_Throws()
         {
-            var (apiKey, _) = ApiKey.Generate(Guid.NewGuid());
+            var (apiKey, _) = ApiKey.Generate(Guid.NewGuid(), Now);
 
-            apiKey.Revoke();
+            apiKey.Revoke(Now);
 
-            var ex = Assert.Throws<DomainConflictException>(() => apiKey.Revoke());
+            var ex = Assert.Throws<DomainConflictException>(() => apiKey.Revoke(Now));
             Assert.Equal(DomainErrorCodes.ApiKeyAlreadyRevoked, ex.Code);
         }
 
@@ -115,7 +117,7 @@ namespace PSP.DOMAIN.TEST.Models
         [InlineData("=")]
         public void Generate_PlainKey_IsUrlSafe(string forbiddenChar)
         {
-            var (_, plainKey) = ApiKey.Generate(Guid.NewGuid());
+            var (_, plainKey) = ApiKey.Generate(Guid.NewGuid(), Now);
 
             Assert.DoesNotContain(forbiddenChar, plainKey);
         }

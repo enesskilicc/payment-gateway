@@ -6,11 +6,13 @@ namespace PSP.DOMAIN.TEST.Models
 {
     public class MerchantTests
     {
+        private static readonly DateTimeOffset Now = new(2026, 12, 17, 9, 0, 0, TimeSpan.Zero);
+
 
         [Fact]
         public void Constructor_ValidName_CreatesActiveMerchant()
         {
-            var merchant = new Merchant("Test Merchant");
+            var merchant = new Merchant("Test Merchant", Now);
 
             Assert.Equal("Test Merchant", merchant.Name);
             Assert.Equal(MerchantStatus.Active, merchant.Status);
@@ -23,7 +25,7 @@ namespace PSP.DOMAIN.TEST.Models
         [InlineData(" ")]
         public void Constructor_Merchant_InvalidName(string name)
         {
-            var ex = Assert.Throws<DomainValidationException>(() => new Merchant(name));
+            var ex = Assert.Throws<DomainValidationException>(() => new Merchant(name, Now));
             Assert.Equal(DomainErrorCodes.InvalidMerchantName, ex.Code);
         }
         [Fact]
@@ -31,14 +33,14 @@ namespace PSP.DOMAIN.TEST.Models
         {
             var name = new string('a', 101);
 
-            var ex = Assert.Throws<DomainValidationException>(() => new Merchant(name));
+            var ex = Assert.Throws<DomainValidationException>(() => new Merchant(name, Now));
             Assert.Equal(DomainErrorCodes.InvalidMerchantName, ex.Code);
         }
 
         [Fact]
         public void Suspend_ActiveMerchant_StatusBecomesSuspended()
         {
-            var merchant = new Merchant("Test Merchant");
+            var merchant = new Merchant("Test Merchant", Now);
 
             merchant.Suspend();
 
@@ -48,7 +50,7 @@ namespace PSP.DOMAIN.TEST.Models
         [Fact]
         public void Suspend_AlreadySuspended_Throws()
         {
-            var merchant = new Merchant("Test Merchant");
+            var merchant = new Merchant("Test Merchant", Now);
 
             merchant.Suspend();
 
@@ -59,7 +61,7 @@ namespace PSP.DOMAIN.TEST.Models
         [Fact]
         public void Activate_SuspendMerchant_StatusBecomesActivated()
         {
-            var merchant = new Merchant("Test Merchant");
+            var merchant = new Merchant("Test Merchant", Now);
             merchant.Suspend();
 
             merchant.Activate();
@@ -70,7 +72,7 @@ namespace PSP.DOMAIN.TEST.Models
         [Fact]
         public void Activate_AlreadyActivated_Throws()
         {
-            var merchant = new Merchant("Test Merchant");
+            var merchant = new Merchant("Test Merchant", Now);
 
             var ex = Assert.Throws<DomainConflictException>(() => merchant.Activate());
             Assert.Equal(DomainErrorCodes.MerchantNotSuspended, ex.Code);
@@ -80,7 +82,7 @@ namespace PSP.DOMAIN.TEST.Models
         [Fact]
         public void Delete_ActiveMerchant_StatusBecomesDeleted()
         {
-            var merchant = new Merchant("Test Merchant");
+            var merchant = new Merchant("Test Merchant", Now);
 
             merchant.Delete();
 
@@ -90,7 +92,7 @@ namespace PSP.DOMAIN.TEST.Models
         [Fact]
         public void Delete_AlreadyDeleted_Throws()
         {
-            var merchant = new Merchant("Test Merchant");
+            var merchant = new Merchant("Test Merchant", Now);
 
             merchant.Delete();
 
@@ -101,7 +103,7 @@ namespace PSP.DOMAIN.TEST.Models
         [Fact]
         public void Activate_DeletedMerchant_Throws()
         {
-            var merchant = new Merchant("Test Merchant");
+            var merchant = new Merchant("Test Merchant", Now);
 
             merchant.Delete();
 
@@ -112,7 +114,7 @@ namespace PSP.DOMAIN.TEST.Models
         [Fact]
         public void Delete_SuspendedMerchant_StatusBecomesDeleted()
         {
-            var merchant = new Merchant("Test Merchant");
+            var merchant = new Merchant("Test Merchant", Now);
 
             merchant.Suspend();
 

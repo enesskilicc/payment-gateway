@@ -36,7 +36,7 @@ public class PaymentItem
             throw new DomainValidationException(DomainErrorCodes.InvalidItemAmount,
                 "İndirim, ürün tutarından büyük olamaz!");
 
-        Id = Guid.NewGuid();
+        Id = Guid.CreateVersion7();
         PaymentId = paymentId;
         MerchantItemId = Guard.Required(merchantItemId, 50, DomainErrorCodes.InvalidPaymentItem, "Ürün numarası geçersiz!");
         Name = Guard.Required(name, 200, DomainErrorCodes.InvalidPaymentItem, "Ürün adı geçersiz!");
