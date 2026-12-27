@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\PSP.DOMAIN\PSP.DOMAIN.csproj" />
+    <ProjectReference Include="..\PSP.CONTRACTS\PSP.CONTRACTS.csproj" />
   </ItemGroup>
 
 </Project>

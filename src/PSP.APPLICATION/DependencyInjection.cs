@@ -14,6 +14,7 @@ namespace PSP.APPLICATION
             services.AddScoped<ApiKeyService>();
             services.AddScoped<MerchantService>();
             services.AddScoped<ApiKeyAuthenticator>();
+            services.AddScoped<GetMerchantOperation>();
 
             return services;
         }
