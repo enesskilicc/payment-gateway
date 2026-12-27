@@ -3,10 +3,12 @@ using PSP.APPLICATION;
 using PSP.APPLICATION.ApiKeys;
 using PSP.APPLICATION.Idempotency;
 using PSP.APPLICATION.Merchants;
+using PSP.APPLICATION.Payments;
 using PSP.CONTRACTS;
 using PSP.CONTRACTS.ApiKeys;
 using PSP.CONTRACTS.Idempotency;
 using PSP.CONTRACTS.Merchants;
+using PSP.CONTRACTS.Payments;
 using PSP.CORE;
 using PSP.CORE.Authentication;
 using PSP.CORE.ExceptionHandling;
@@ -44,6 +46,14 @@ app.MapOperation<CreateApiKeyOperation, CreateApiKeyRequest, CreateApiKeyRespons
 app.MapOperation<ListApiKeysOperation, ListApiKeysRequest, ListApiKeysResponse>(OperationNames.ListApiKeys, "Api");
 app.MapOperation<RevokeApiKeyOperation, RevokeApiKeyRequest, RevokeApiKeyResponse>(OperationNames.RevokeApiKey, "Api");
 app.MapOperation<AuthenticateApiKeyOperation, AuthenticateApiKeyRequest, AuthenticateApiKeyResponse>(OperationNames.AuthenticateApiKey, "Api");
+
+app.MapOperation<CreatePaymentOperation, CreatePaymentRequest, PaymentResponse>(OperationNames.CreatePayment, "Api");
+app.MapOperation<GetPaymentOperation, GetPaymentRequest, PaymentResponse>(OperationNames.GetPayment, "Api");
+app.MapOperation<ListPaymentsOperation, ListPaymentsRequest, PagedResponse<PaymentResponse>>(OperationNames.ListPayments, "Api");
+app.MapOperation<ConfirmPaymentOperation, ConfirmPaymentRequest, PaymentResponse>(OperationNames.ConfirmPayment, "Api");
+app.MapOperation<CapturePaymentOperation, CapturePaymentRequest, PaymentResponse>(OperationNames.CapturePayment, "Api");
+app.MapOperation<VoidPaymentOperation, VoidPaymentRequest, PaymentResponse>(OperationNames.VoidPayment, "Api");
+app.MapOperation<RefundPaymentOperation, RefundPaymentRequest, PaymentResponse>(OperationNames.RefundPayment, "Api");
 
 app.MapOperation<BeginIdempotentRequestOperation, BeginIdempotentRequestRequest, BeginIdempotentRequestResponse>(OperationNames.BeginIdempotentRequest, "Api");
 app.MapOperation<CompleteIdempotentRequestOperation, CompleteIdempotentRequestRequest, CompleteIdempotentRequestResponse>(OperationNames.CompleteIdempotentRequest, "Api");

@@ -1,4 +1,4 @@
-﻿using PSP.APPLICATION.Payments;
+﻿using PSP.DOMAIN.Enums;
 using PSP.DOMAIN.Models;
 
 namespace PSP.APPLICATION.Abstractions
@@ -7,6 +7,7 @@ namespace PSP.APPLICATION.Abstractions
     {
         Task AddAsync(Payment payment, CancellationToken cancellationToken);
         Task<Payment?> GetByIdAsync(Guid id, Guid merchantId, CancellationToken cancellationToken);
-        Task<(List<Payment> Items, int TotalCount)> GetByMerchantAsync(Guid merchantId, ListPaymentsRequest request ,CancellationToken cancellationToken);
+        Task<(List<Payment> Items, int TotalCount)> GetByMerchantAsync(Guid merchantId, PaymentStatus? status,
+            string? merchantOrderId, int page, int pageSize, CancellationToken cancellationToken);
     }
 }

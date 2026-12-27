@@ -24,6 +24,14 @@ namespace PSP.APPLICATION
             services.AddScoped<RevokeApiKeyOperation>();
             services.AddScoped<AuthenticateApiKeyOperation>();
 
+            services.AddScoped<CreatePaymentOperation>();
+            services.AddScoped<GetPaymentOperation>();
+            services.AddScoped<ListPaymentsOperation>();
+            services.AddScoped<ConfirmPaymentOperation>();
+            services.AddScoped<CapturePaymentOperation>();
+            services.AddScoped<VoidPaymentOperation>();
+            services.AddScoped<RefundPaymentOperation>();
+
             services.AddScoped<BeginIdempotentRequestOperation>();
             services.AddScoped<CompleteIdempotentRequestOperation>();
             services.AddScoped<ReleaseIdempotentRequestOperation>();

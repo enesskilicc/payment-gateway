@@ -12,6 +12,14 @@ public static class OperationNames
     public const string RevokeApiKey = "RevokeApiKey";
     public const string AuthenticateApiKey = "AuthenticateApiKey";
 
+    public const string CreatePayment = "CreatePayment";
+    public const string GetPayment = "GetPayment";
+    public const string ListPayments = "ListPayments";
+    public const string ConfirmPayment = "ConfirmPayment";
+    public const string CapturePayment = "CapturePayment";
+    public const string VoidPayment = "VoidPayment";
+    public const string RefundPayment = "RefundPayment";
+
     public const string BeginIdempotentRequest = "BeginIdempotentRequest";
     public const string CompleteIdempotentRequest = "CompleteIdempotentRequest";
     public const string ReleaseIdempotentRequest = "ReleaseIdempotentRequest";

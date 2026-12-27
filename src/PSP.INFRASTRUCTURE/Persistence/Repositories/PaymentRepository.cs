@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using PSP.APPLICATION.Abstractions;
-using PSP.APPLICATION.Payments;
+using PSP.DOMAIN.Enums;
 using PSP.DOMAIN.Models;
 
 namespace PSP.INFRASTRUCTURE.Persistence.Repositories
@@ -25,23 +25,24 @@ namespace PSP.INFRASTRUCTURE.Persistence.Repositories
             return _context.Payments.FirstOrDefaultAsync(x=>x.Id == id && x.MerchantId == merchantId,cancellationToken);
         }
 
-        public async Task<(List<Payment> Items, int TotalCount)> GetByMerchantAsync(Guid merchantId, ListPaymentsRequest request, CancellationToken cancellationToken)
+        public async Task<(List<Payment> Items, int TotalCount)> GetByMerchantAsync(Guid merchantId, PaymentStatus? status,
+            string? merchantOrderId, int page, int pageSize, CancellationToken cancellationToken)
         {
             var query = _context.Payments.AsNoTracking().Where(x=>x.MerchantId == merchantId);
             
-            if(request.Status is not null)
-                query = query.Where(x=>x.Status == request.Status);
+            if(status is not null)
+                query = query.Where(x=>x.Status == status);
 
-            if (request.MerchantOrderId is not null)
-                query = query.Where(x => x.MerchantOrderId == request.MerchantOrderId);
+            if (merchantOrderId is not null)
+                query = query.Where(x => x.MerchantOrderId == merchantOrderId);
             
             int count = await query.CountAsync(cancellationToken);
             
             List<Payment> list = await query
                 .OrderByDescending(x => x.CreatedAt)
                 .ThenByDescending(x => x.Id)
-                .Skip((request.Page - 1) * request.PageSize)
-                .Take(request.PageSize)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
                 .ToListAsync(cancellationToken);
 
             

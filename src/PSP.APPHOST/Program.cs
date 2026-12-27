@@ -48,7 +48,6 @@ var core = builder.AddDotnetProject("psp-core", "../PSP.CORE/PSP.CORE.csproj", o
 
 var api = builder.AddDotnetProject("psp-api", "../PSP.API/PSP.API.csproj", options => options.LaunchProfileName = "https")
     .WithEnvironment("Keycloak__Authority", authority)
-    .WithReference(pspDatabase, connectionName: "Default")
     .WithEnvironment("Core__BaseUrl", core.GetEndpoint("https"))
     .WithEnvironment("Core__ServiceKey", apiServiceKey)
     .WithHttpHealthCheck("/api/health")

@@ -3,8 +3,14 @@ using PSP.DOMAIN.Models;
 using System;
 using System.Collections.Generic;
 using System.Text;
-using PSP.APPLICATION.Common;
-using PSP.DOMAIN.Enums;
+using PSP.CONTRACTS;
+using PSP.CONTRACTS.Payments;
+using AddressType = PSP.DOMAIN.Enums.AddressType;
+using CaptureMethod = PSP.DOMAIN.Enums.CaptureMethod;
+using ItemType = PSP.DOMAIN.Enums.ItemType;
+using PaymentChannel = PSP.DOMAIN.Enums.PaymentChannel;
+using PaymentMethod = PSP.DOMAIN.Enums.PaymentMethod;
+using PaymentStatus = PSP.DOMAIN.Enums.PaymentStatus;
 
 namespace PSP.APPLICATION.Payments
 {
@@ -46,7 +52,7 @@ namespace PSP.APPLICATION.Payments
                     item.Name,
                     null,
                     null,
-                    item.ItemType!.Value,
+                    item.ItemType!.Value.ToDomain<ItemType>(),
                     item.Quantity,
                     new Money(item.UnitPrice, request.Currency),
                     new Money(0, request.Currency),
@@ -71,7 +77,7 @@ namespace PSP.APPLICATION.Payments
                 now
                 ));
 
-            var attempt = payment.StartPaymentAttempt(request.PaymentMethod.Type!.Value, now);
+            var attempt = payment.StartPaymentAttempt(request.PaymentMethod.Type!.Value.ToDomain<PaymentMethod>(), now);
             
             attempt.SetPaymentCardDetail(new PaymentCardDetail(
                 attempt.Id,
@@ -82,7 +88,7 @@ namespace PSP.APPLICATION.Payments
             await _paymentRepository.AddAsync(payment, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-            return PaymentResponse.FromDomain(payment);
+            return payment.ToResponse();
         }
 
 
@@ -93,7 +99,7 @@ namespace PSP.APPLICATION.Payments
             if (payment is null)
                 return null;
 
-            return PaymentResponse.FromDomain(payment);
+            return payment.ToResponse();
         }
 
         public async Task<PaymentResponse?> ConfirmAsync(Guid id, Guid merchantId, CancellationToken cancellationToken)
@@ -121,11 +127,11 @@ namespace PSP.APPLICATION.Payments
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-            return PaymentResponse.FromDomain(payment);
+            return payment.ToResponse();
         }
 
 
-        public async Task<PaymentResponse?> CaptureAsync(Guid id, Guid merchantId, CapturePaymentRequest request,
+        public async Task<PaymentResponse?> CaptureAsync(Guid id, Guid merchantId, long? amount,
             CancellationToken cancellationToken)
         {
             var merchant = await _merchantRepository.GetByIdAsync(merchantId, cancellationToken) ??
@@ -138,11 +144,11 @@ namespace PSP.APPLICATION.Payments
                 return null;
 
             Money captureAmount;
-            if (request.Amount is null)
+            if (amount is null)
                 captureAmount = payment.Amount;
 
             else
-                captureAmount = new Money(request.Amount.Value, payment.Amount.Currency);
+                captureAmount = new Money(amount.Value, payment.Amount.Currency);
 
 
             payment.EnsureCapturable(captureAmount);
@@ -154,7 +160,7 @@ namespace PSP.APPLICATION.Payments
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-            return PaymentResponse.FromDomain(payment);
+            return payment.ToResponse();
         }
 
         public async Task<PaymentResponse?> VoidAsync(Guid id, Guid merchantId, CancellationToken cancellationToken)
@@ -175,11 +181,11 @@ namespace PSP.APPLICATION.Payments
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-            return PaymentResponse.FromDomain(payment);
+            return payment.ToResponse();
         }
 
 
-        public async Task<PaymentResponse?> RefundAsync(Guid id, Guid merchantId, CreateRefundRequest request,
+        public async Task<PaymentResponse?> RefundAsync(Guid id, Guid merchantId, long? amount,
             CancellationToken cancellationToken)
         {
             var merchant = await _merchantRepository.GetByIdAsync(merchantId, cancellationToken) ??
@@ -190,10 +196,10 @@ namespace PSP.APPLICATION.Payments
             if (payment is null)
                 return null;
 
-            if (request.Amount is null)
+            if (amount is null)
                 refundAmount = payment.RemainingRefundable;
             else
-                refundAmount = new Money(request.Amount.Value, payment.Amount.Currency);
+                refundAmount = new Money(amount.Value, payment.Amount.Currency);
 
             payment.EnsureRefundable(refundAmount);
 
@@ -204,16 +210,17 @@ namespace PSP.APPLICATION.Payments
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-            return PaymentResponse.FromDomain(payment);
+            return payment.ToResponse();
         }
 
         public async Task<PagedResponse<PaymentResponse>> ListAsync(Guid merchantId, ListPaymentsRequest request,
             CancellationToken cancellationToken)
         {
             var (payments, totalCount) =
-                await _paymentRepository.GetByMerchantAsync(merchantId, request, cancellationToken);
+                await _paymentRepository.GetByMerchantAsync(merchantId, request.Status?.ToDomain<PaymentStatus>(),
+                    request.MerchantOrderId, request.Page, request.PageSize, cancellationToken);
 
-            var items = payments.Select(PaymentResponse.FromDomain).ToList();
+            var items = payments.Select(x => x.ToResponse()).ToList();
 
             return new PagedResponse<PaymentResponse>(items, TotalCount: totalCount, Page: request.Page,
                 PageSize: request.PageSize);

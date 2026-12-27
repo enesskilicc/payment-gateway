@@ -17,11 +17,13 @@ public sealed class CoreFactory : WebApplicationFactory<ServiceKeyAuthenticator>
         ["Api"] = "api-service-key"
     };
 
+    public string ConnectionString { get; init; } =
+        "Server=127.0.0.1,1;Database=none;User Id=none;Password=none;Encrypt=False;Connect Timeout=1";
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Development");
-        builder.UseSetting("ConnectionStrings:Default",
-            "Server=127.0.0.1,1;Database=none;User Id=none;Password=none;Encrypt=False;Connect Timeout=1");
+        builder.UseSetting("ConnectionStrings:Default", ConnectionString);
         builder.UseSetting("ServiceKeys:NoPermission", Hash(NoPermissionKey));
 
         foreach (var (service, key) in ServiceKeys)

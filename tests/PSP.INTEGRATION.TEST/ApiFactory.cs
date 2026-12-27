@@ -33,6 +33,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
 
     public string PlainApiKey { get; }
 
+    public Func<HttpMessageHandler>? CoreHandler { get; init; }
+
     public string CreateToken(bool withMerchant, params string[] roles)
     {
         var claims = roles.Select(role => new Claim("roles", role)).ToList();
@@ -52,18 +54,16 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Development");
-        builder.UseSetting("ConnectionStrings:Default",
-            "Host=127.0.0.1;Port=1;Database=none;Username=none;Password=none;Timeout=1");
         builder.UseSetting("Keycloak:Authority", Issuer);
         builder.UseSetting("Keycloak:Audience", Audience);
-        builder.UseSetting("Idempotency:HashKey", "integration-test-key");
+        builder.UseSetting("Idempotency:HashKey", Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)));
         builder.UseSetting("Core:BaseUrl", "https://core.test");
-        builder.UseSetting("Core:ServiceKey", "integration-test-service-key");
+        builder.UseSetting("Core:ServiceKey", CoreFactory.ServiceKeys["Api"]);
 
         builder.ConfigureTestServices(services =>
         {
             services.AddHttpClient<CoreClient>()
-                .ConfigurePrimaryHttpMessageHandler(() => new FakeCore(_apiKey));
+                .ConfigurePrimaryHttpMessageHandler(() => CoreHandler?.Invoke() ?? new FakeCore(_apiKey));
             services.PostConfigure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, options =>
             {
                 var configuration = new OpenIdConnectConfiguration { Issuer = Issuer };

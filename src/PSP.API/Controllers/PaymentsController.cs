@@ -2,7 +2,9 @@
 using Microsoft.AspNetCore.Mvc;
 using PSP.API.Authentication;
 using PSP.API.Idempotency;
-using PSP.APPLICATION.Payments;
+using PSP.API.Models;
+using PSP.CONTRACTS;
+using PSP.CONTRACTS.Payments;
 
 namespace PSP.API.Controllers
 {
@@ -10,11 +12,11 @@ namespace PSP.API.Controllers
     [ApiController]
     public class PaymentsController : ControllerBase
     {
-        private readonly PaymentService _paymentService;
+        private readonly CoreClient _coreClient;
 
-        public PaymentsController(PaymentService paymentService)
+        public PaymentsController(CoreClient coreClient)
         {
-            _paymentService = paymentService;
+            _coreClient = coreClient;
         }
 
         [HttpPost]
@@ -23,7 +25,7 @@ namespace PSP.API.Controllers
         public async Task<IActionResult> Create(CreatePaymentRequest request, CancellationToken cancellationToken)
         {
             var merchantId = User.GetMerchantId();
-            var response = await _paymentService.CreateAsync(merchantId, request, cancellationToken);
+            var response = await _coreClient.CreatePaymentAsync(merchantId, request, cancellationToken);
 
             return CreatedAtAction(nameof(GetById), new { Id = response.Id }, response);
         }
@@ -33,7 +35,7 @@ namespace PSP.API.Controllers
         public async Task<IActionResult> GetById(Guid id, CancellationToken cancellationToken)
         {
             var merchantId = User.GetMerchantId();
-            var response = await _paymentService.GetByIdAsync(id, merchantId, cancellationToken);
+            var response = await _coreClient.GetPaymentAsync(merchantId, id, cancellationToken);
 
             if (response is null)
                 return NotFound();
@@ -47,7 +49,7 @@ namespace PSP.API.Controllers
         public async Task<IActionResult> Confirm(Guid id, CancellationToken cancellationToken)
         {
             var merchantId = User.GetMerchantId();
-            var response = await _paymentService.ConfirmAsync(id, merchantId, cancellationToken);
+            var response = await _coreClient.ConfirmPaymentAsync(merchantId, id, cancellationToken);
 
             if (response is null)
                 return NotFound();
@@ -59,10 +61,10 @@ namespace PSP.API.Controllers
         [HttpPost("{id:guid}/capture")]
         [Authorize(Policy = AuthorizationPolicies.MerchantApiOrPanelWrite)]
         [Idempotent]
-        public async Task<IActionResult> Capture(Guid id, CapturePaymentRequest request, CancellationToken cancellationToken)
+        public async Task<IActionResult> Capture(Guid id, CapturePaymentBody request, CancellationToken cancellationToken)
         {
             var merchantId = User.GetMerchantId();
-            var response = await _paymentService.CaptureAsync(id, merchantId, request, cancellationToken);
+            var response = await _coreClient.CapturePaymentAsync(merchantId, id, request.Amount, cancellationToken);
 
             if (response is null)
                 return NotFound();
@@ -76,7 +78,7 @@ namespace PSP.API.Controllers
         public async Task<IActionResult> Void(Guid id, CancellationToken cancellationToken)
         {
             var merchantId = User.GetMerchantId();
-            var response = await _paymentService.VoidAsync(id, merchantId, cancellationToken);
+            var response = await _coreClient.VoidPaymentAsync(merchantId, id, cancellationToken);
 
             if (response is null)
                 return NotFound();
@@ -87,10 +89,10 @@ namespace PSP.API.Controllers
         [HttpPost("{id:guid}/refund")]
         [Authorize(Policy = AuthorizationPolicies.MerchantApiOrPanelWrite)]
         [Idempotent]
-        public async Task<IActionResult> Refund(Guid id, CreateRefundRequest request, CancellationToken cancellationToken)
+        public async Task<IActionResult> Refund(Guid id, RefundPaymentBody request, CancellationToken cancellationToken)
         {
             var merchantId = User.GetMerchantId();
-            var response = await _paymentService.RefundAsync(id, merchantId, request, cancellationToken);
+            var response = await _coreClient.RefundPaymentAsync(merchantId, id, request.Amount, cancellationToken);
 
             if (response is null)
                 return NotFound();
@@ -105,7 +107,7 @@ namespace PSP.API.Controllers
         {
             var merchantId = User.GetMerchantId();
 
-            var response = await _paymentService.ListAsync(merchantId, request, cancellationToken);
+            var response = await _coreClient.ListPaymentsAsync(merchantId, request, cancellationToken);
             
             return Ok(response);
         }

@@ -1,7 +1,6 @@
 using System.ComponentModel.DataAnnotations;
-using PSP.DOMAIN.Enums;
 
-namespace PSP.APPLICATION.Payments;
+namespace PSP.CONTRACTS.Payments;
 
 public sealed record BasketItemRequest
 {

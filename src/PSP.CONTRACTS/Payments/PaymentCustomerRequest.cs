@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace PSP.APPLICATION.Payments;
+namespace PSP.CONTRACTS.Payments;
 
 public sealed record PaymentCustomerRequest
 {

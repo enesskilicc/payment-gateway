@@ -4,6 +4,7 @@ using System.Text.Json;
 using PSP.CONTRACTS.ApiKeys;
 using PSP.CONTRACTS.Idempotency;
 using PSP.CONTRACTS.Merchants;
+using PSP.CONTRACTS.Payments;
 
 namespace PSP.CONTRACTS;
 
@@ -41,6 +42,34 @@ public sealed class CoreClient(HttpClient httpClient)
     public Task<AuthenticateApiKeyResponse?> AuthenticateApiKeyAsync(string keyHash, CancellationToken cancellationToken) =>
         SendAsync<AuthenticateApiKeyRequest, AuthenticateApiKeyResponse>(
             OperationNames.AuthenticateApiKey, new AuthenticateApiKeyRequest(keyHash), null, cancellationToken);
+
+    public Task<PaymentResponse> CreatePaymentAsync(Guid merchantId, CreatePaymentRequest request, CancellationToken cancellationToken) =>
+        SendRequiredAsync<CreatePaymentRequest, PaymentResponse>(
+            OperationNames.CreatePayment, request, merchantId, cancellationToken);
+
+    public Task<PaymentResponse?> GetPaymentAsync(Guid merchantId, Guid paymentId, CancellationToken cancellationToken) =>
+        SendAsync<GetPaymentRequest, PaymentResponse>(
+            OperationNames.GetPayment, new GetPaymentRequest(paymentId), merchantId, cancellationToken);
+
+    public Task<PagedResponse<PaymentResponse>> ListPaymentsAsync(Guid merchantId, ListPaymentsRequest request, CancellationToken cancellationToken) =>
+        SendRequiredAsync<ListPaymentsRequest, PagedResponse<PaymentResponse>>(
+            OperationNames.ListPayments, request, merchantId, cancellationToken);
+
+    public Task<PaymentResponse?> ConfirmPaymentAsync(Guid merchantId, Guid paymentId, CancellationToken cancellationToken) =>
+        SendAsync<ConfirmPaymentRequest, PaymentResponse>(
+            OperationNames.ConfirmPayment, new ConfirmPaymentRequest(paymentId), merchantId, cancellationToken);
+
+    public Task<PaymentResponse?> CapturePaymentAsync(Guid merchantId, Guid paymentId, long? amount, CancellationToken cancellationToken) =>
+        SendAsync<CapturePaymentRequest, PaymentResponse>(
+            OperationNames.CapturePayment, new CapturePaymentRequest(paymentId, amount), merchantId, cancellationToken);
+
+    public Task<PaymentResponse?> VoidPaymentAsync(Guid merchantId, Guid paymentId, CancellationToken cancellationToken) =>
+        SendAsync<VoidPaymentRequest, PaymentResponse>(
+            OperationNames.VoidPayment, new VoidPaymentRequest(paymentId), merchantId, cancellationToken);
+
+    public Task<PaymentResponse?> RefundPaymentAsync(Guid merchantId, Guid paymentId, long? amount, CancellationToken cancellationToken) =>
+        SendAsync<RefundPaymentRequest, PaymentResponse>(
+            OperationNames.RefundPayment, new RefundPaymentRequest(paymentId, amount), merchantId, cancellationToken);
 
     public Task<BeginIdempotentRequestResponse> BeginIdempotentRequestAsync(Guid merchantId,
         BeginIdempotentRequestRequest request, CancellationToken cancellationToken) =>

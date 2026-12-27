@@ -1,8 +1,7 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
-using PSP.DOMAIN.Enums;
 
-namespace PSP.APPLICATION.Payments
+namespace PSP.CONTRACTS.Payments
 {
     [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
     public sealed record CreatePaymentRequest : IValidatableObject

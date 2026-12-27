@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 
-namespace PSP.APPLICATION.Payments;
+namespace PSP.CONTRACTS.Payments;
 
 public sealed record PaymentCardRequest
 {
