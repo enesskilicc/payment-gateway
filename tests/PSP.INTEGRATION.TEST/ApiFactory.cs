@@ -1,3 +1,5 @@
+using System.Net;
+using System.Net.Http.Json;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -9,7 +11,8 @@ using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Protocols;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Microsoft.IdentityModel.Tokens;
-using PSP.APPLICATION.Abstractions;
+using PSP.CONTRACTS;
+using PSP.CONTRACTS.ApiKeys;
 using PSP.DOMAIN.Models;
 
 namespace PSP.INTEGRATION.TEST;
@@ -54,11 +57,13 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("Keycloak:Authority", Issuer);
         builder.UseSetting("Keycloak:Audience", Audience);
         builder.UseSetting("Idempotency:HashKey", "integration-test-key");
+        builder.UseSetting("Core:BaseUrl", "https://core.test");
+        builder.UseSetting("Core:ServiceKey", "integration-test-service-key");
 
         builder.ConfigureTestServices(services =>
         {
-            services.AddSingleton<IApiKeyRepository>(new SingleApiKeyRepository(_apiKey));
-            services.AddSingleton<IMerchantRepository>(new SingleMerchantRepository(_merchant));
+            services.AddHttpClient<CoreClient>()
+                .ConfigurePrimaryHttpMessageHandler(() => new FakeCore(_apiKey));
             services.PostConfigure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, options =>
             {
                 var configuration = new OpenIdConnectConfiguration { Issuer = Issuer };
@@ -69,27 +74,26 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         });
     }
 
-    private sealed class SingleApiKeyRepository(ApiKey apiKey) : IApiKeyRepository
+    private sealed class FakeCore(ApiKey apiKey) : HttpMessageHandler
     {
-        public Task<ApiKey?> GetByHashAsync(string keyHash, CancellationToken cancellationToken) =>
-            Task.FromResult(keyHash == apiKey.KeyHash ? apiKey : null);
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
+            CancellationToken cancellationToken) => request.RequestUri!.Segments[^1] switch
+        {
+            OperationNames.AuthenticateApiKey => await AuthenticateAsync(request, cancellationToken),
+            OperationNames.ListApiKeys => Json(new ListApiKeysResponse([])),
+            OperationNames.GetMerchant => new HttpResponseMessage(HttpStatusCode.NotFound),
+            var operation => throw new NotSupportedException(operation)
+        };
 
-        public Task<List<ApiKey>> ListByMerchantAsync(Guid merchantId, CancellationToken cancellationToken) =>
-            Task.FromResult(merchantId == apiKey.MerchantId ? new List<ApiKey> { apiKey } : []);
+        private async Task<HttpResponseMessage> AuthenticateAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var body = await request.Content!.ReadFromJsonAsync<AuthenticateApiKeyRequest>(cancellationToken);
+            return body!.KeyHash == apiKey.KeyHash
+                ? Json(new AuthenticateApiKeyResponse(apiKey.MerchantId))
+                : new HttpResponseMessage(HttpStatusCode.NotFound);
+        }
 
-        public Task AddAsync(ApiKey added, CancellationToken cancellationToken) => throw new NotSupportedException();
-
-        public Task<ApiKey?> GetByIdAsync(Guid id, Guid merchantId, CancellationToken cancellationToken) =>
-            throw new NotSupportedException();
-    }
-
-    private sealed class SingleMerchantRepository(Merchant merchant) : IMerchantRepository
-    {
-        public Task<Merchant?> GetByIdAsync(Guid id, CancellationToken cancellationToken) =>
-            Task.FromResult(id == merchant.Id ? merchant : null);
-
-        public Task<Merchant?> GetByIdWithDetailsAsync(Guid id, CancellationToken ct) => GetByIdAsync(id, ct);
-
-        public Task AddAsync(Merchant added, CancellationToken cancellationToken) => throw new NotSupportedException();
+        private static HttpResponseMessage Json<T>(T value) =>
+            new(HttpStatusCode.OK) { Content = JsonContent.Create(value) };
     }
 }

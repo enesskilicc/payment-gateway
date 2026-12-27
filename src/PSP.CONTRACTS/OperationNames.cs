@@ -2,5 +2,17 @@ namespace PSP.CONTRACTS;
 
 public static class OperationNames
 {
+    public const string CreateMerchant = "CreateMerchant";
     public const string GetMerchant = "GetMerchant";
+    public const string GetMerchantDetails = "GetMerchantDetails";
+    public const string UpdateMerchantDetails = "UpdateMerchantDetails";
+
+    public const string CreateApiKey = "CreateApiKey";
+    public const string ListApiKeys = "ListApiKeys";
+    public const string RevokeApiKey = "RevokeApiKey";
+    public const string AuthenticateApiKey = "AuthenticateApiKey";
+
+    public const string BeginIdempotentRequest = "BeginIdempotentRequest";
+    public const string CompleteIdempotentRequest = "CompleteIdempotentRequest";
+    public const string ReleaseIdempotentRequest = "ReleaseIdempotentRequest";
 }

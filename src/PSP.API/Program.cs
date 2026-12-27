@@ -8,6 +8,7 @@ using PSP.API.ExceptionHandling;
 using PSP.API.Idempotency;
 using PSP.API.OpenApi;
 using PSP.APPLICATION;
+using PSP.CONTRACTS;
 using PSP.INFRASTRUCTURE;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -16,6 +17,18 @@ var connectionString = builder.Configuration.GetConnectionString("Default") ?? t
 builder.Services.AddInfrastructure(connectionString);
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddApplication();
+
+var coreBaseUrl = builder.Configuration["Core:BaseUrl"]
+                  ?? throw new InvalidOperationException("Core:BaseUrl ayarı bulunamadı!");
+var coreServiceKey = builder.Configuration["Core:ServiceKey"]
+                     ?? throw new InvalidOperationException("Core:ServiceKey ayarı bulunamadı!");
+
+builder.Services.AddHttpClient<CoreClient>(client =>
+{
+    client.BaseAddress = new Uri(coreBaseUrl);
+    client.DefaultRequestHeaders.Add(CoreHeaders.ServiceKey, coreServiceKey);
+});
+
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
     {

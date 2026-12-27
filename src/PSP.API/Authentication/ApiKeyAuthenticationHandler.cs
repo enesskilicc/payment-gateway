@@ -1,8 +1,10 @@
 ﻿using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
-using PSP.APPLICATION.Authentication;
+using PSP.CONTRACTS;
 using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Encodings.Web;
 
 namespace PSP.API.Authentication
@@ -11,13 +13,13 @@ namespace PSP.API.Authentication
     {
         public const string SchemeName = "ApiKey";
         public const string MerchantIdClaim = "merchant_id";
-        private readonly ApiKeyAuthenticator _authenticator;
+        private readonly CoreClient _coreClient;
 
         public ApiKeyAuthenticationHandler(IOptionsMonitor<AuthenticationSchemeOptions> options,
-        ILoggerFactory logger, UrlEncoder encoder, ApiKeyAuthenticator authenticator)
+        ILoggerFactory logger, UrlEncoder encoder, CoreClient coreClient)
         : base(options, logger, encoder)
         {
-            _authenticator = authenticator;
+            _coreClient = coreClient;
         }
 
         protected override async Task<AuthenticateResult> HandleAuthenticateAsync()
@@ -27,12 +29,13 @@ namespace PSP.API.Authentication
                 return AuthenticateResult.NoResult();
 
             var plainKey = header["Bearer ".Length..].Trim();
-            var merchantId = await _authenticator.AuthenticateAsync(plainKey, Context.RequestAborted);
-            if (merchantId is null)
+            var keyHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(plainKey)));
+            var response = await _coreClient.AuthenticateApiKeyAsync(keyHash, Context.RequestAborted);
+            if (response is null)
                 return AuthenticateResult.Fail("Geçersiz API key.");
 
             var identity = new ClaimsIdentity(
-                [new Claim(MerchantIdClaim, merchantId.Value.ToString())], SchemeName);
+                [new Claim(MerchantIdClaim, response.MerchantId.ToString())], SchemeName);
             var ticket = new AuthenticationTicket(new ClaimsPrincipal(identity), SchemeName);
             return AuthenticateResult.Success(ticket);
         }

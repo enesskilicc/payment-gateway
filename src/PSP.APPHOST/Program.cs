@@ -40,7 +40,7 @@ var migration = builder.AddDotnetProject("psp-migrate", "../PSP.CORE/PSP.CORE.cs
     .WithReference(pspDatabase, connectionName: "Default")
     .WaitFor(pspDatabase);
 
-builder.AddDotnetProject("psp-core", "../PSP.CORE/PSP.CORE.csproj", options => options.LaunchProfileName = "https")
+var core = builder.AddDotnetProject("psp-core", "../PSP.CORE/PSP.CORE.csproj", options => options.LaunchProfileName = "https")
     .WithReference(pspDatabase, connectionName: "Default")
     .WithEnvironment(async context => context.EnvironmentVariables["ServiceKeys__Api"] = await HashAsync(apiServiceKey, context.CancellationToken))
     .WithHttpHealthCheck("/health")
@@ -49,10 +49,11 @@ builder.AddDotnetProject("psp-core", "../PSP.CORE/PSP.CORE.csproj", options => o
 var api = builder.AddDotnetProject("psp-api", "../PSP.API/PSP.API.csproj", options => options.LaunchProfileName = "https")
     .WithEnvironment("Keycloak__Authority", authority)
     .WithReference(pspDatabase, connectionName: "Default")
+    .WithEnvironment("Core__BaseUrl", core.GetEndpoint("https"))
     .WithEnvironment("Core__ServiceKey", apiServiceKey)
     .WithHttpHealthCheck("/api/health")
     .WaitFor(keycloak)
-    .WaitForCompletion(migration);
+    .WaitFor(core);
 
 builder.AddDotnetProject("psp-web", "../PSP.WEB/PSP.WEB.csproj", options => options.LaunchProfileName = "https")
     .WithEnvironment("Keycloak__Authority", authority)

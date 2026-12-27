@@ -1,41 +1,33 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
-using Microsoft.EntityFrameworkCore;
 using PSP.API.Authentication;
 using PSP.API.ExceptionHandling;
-using PSP.APPLICATION.Abstractions;
-using PSP.APPLICATION.Idempotency;
+using PSP.CONTRACTS;
+using PSP.CONTRACTS.Idempotency;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Options;
-using PSP.INFRASTRUCTURE.Persistence;
 
 namespace PSP.API.Idempotency
 {
     public class IdempotencyFilter : IAsyncActionFilter
     {
-        private readonly IIdempotencyRepository _idempotencyRepository;
-        private readonly IUnitOfWork _unitOfWork;
+        private readonly CoreClient _coreClient;
         private readonly IOptions<JsonOptions> _options;
         private readonly IOptions<IdempotencyOptions> _idempotencyOptions;
-        private readonly TimeProvider _timeProvider;
 
-        public IdempotencyFilter(IIdempotencyRepository idempotencyRepository, IUnitOfWork unitOfWork,
-            IOptions<JsonOptions> options, IOptions<IdempotencyOptions> idempotencyOptions,
-            TimeProvider timeProvider)
+        public IdempotencyFilter(CoreClient coreClient, IOptions<JsonOptions> options,
+            IOptions<IdempotencyOptions> idempotencyOptions)
         {
-            _idempotencyRepository = idempotencyRepository;
-            _unitOfWork = unitOfWork;
+            _coreClient = coreClient;
             _options = options;
             _idempotencyOptions = idempotencyOptions;
-            _timeProvider = timeProvider;
         }
 
         public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
         {
-            bool acquired = false;
             const string HeaderName = "Idempotency-Key";
 
             if (!context.HttpContext.Request.Headers.TryGetValue(HeaderName, out var values))
@@ -59,82 +51,57 @@ namespace PSP.API.Idempotency
             var requestHash = ComputeRequestHash(context);
             var merchantId = context.HttpContext.User.GetMerchantId();
             var cancellationToken = context.HttpContext.RequestAborted;
-            var existingIdempotency = await _idempotencyRepository.GetAsync(merchantId, key, cancellationToken);
+            var idempotency = await _coreClient.BeginIdempotentRequestAsync(merchantId,
+                new BeginIdempotentRequestRequest(key, requestHash), cancellationToken);
 
-            if (existingIdempotency is not null && existingIdempotency.ExpiresAt <= _timeProvider.GetUtcNow())
+            switch (idempotency.Outcome)
             {
-                await _idempotencyRepository.DeleteAsync(existingIdempotency.Id, cancellationToken);
-                existingIdempotency = null;
-            }
+                case IdempotencyOutcome.Acquired:
+                    await ExecuteAsync(merchantId, idempotency.RecordId!.Value, next);
+                    break;
 
-            if (existingIdempotency is null)
-            {
-                var record = new IdempotencyRecord(merchantId, key, requestHash, _timeProvider.GetUtcNow());
-                try
-                {
-                    await _idempotencyRepository.AddAsync(record, cancellationToken);
-                    await _unitOfWork.SaveChangesAsync(cancellationToken);
-                    acquired = true;
-                }
-                catch (DbUpdateException ex) when (ex.IsUniqueViolation())
-                {
-                    _idempotencyRepository.Remove(record);
-                    existingIdempotency = await _idempotencyRepository.GetAsync(merchantId, key, cancellationToken);
-                }
+                case IdempotencyOutcome.InProgress:
+                    context.Result = CreateProblem(context.HttpContext, "İstek işleniyor!",
+                        "Aynı Idempotency-Key ile gönderilen istek hâlâ işleniyor. Biraz sonra tekrar deneyin.",
+                        StatusCodes.Status409Conflict, ApiErrorCodes.IdempotencyRequestInProgress);
+                    break;
 
-                if (acquired)
-                {
-                    var actionExecutedContext = await next();
-                    cancellationToken = CancellationToken.None;
+                case IdempotencyOutcome.KeyReused:
+                    context.Result = CreateProblem(context.HttpContext, "Key daha önce gelmiş!",
+                        "Bu Idempotency-Key farklı içerikli bir istek için zaten kullanılmış.",
+                        StatusCodes.Status422UnprocessableEntity, ApiErrorCodes.IdempotencyKeyReused);
+                    break;
 
-                    if (actionExecutedContext.Exception is not null)
+                case IdempotencyOutcome.Completed:
+                    context.HttpContext.Response.Headers["Idempotent-Replayed"] = "true";
+                    context.Result = new ContentResult
                     {
-                        await _idempotencyRepository.DeleteAsync(record.Id, cancellationToken);
-                    }
-                    else if (actionExecutedContext.Result is ObjectResult objectResult)
-                    {
-                        var statusCode = objectResult.StatusCode ?? StatusCodes.Status200OK;
-                        var body = JsonSerializer.Serialize(objectResult.Value, _options.Value.JsonSerializerOptions);
+                        StatusCode = idempotency.ResponseStatusCode,
+                        Content = idempotency.ResponseBody,
+                        ContentType = "application/json"
+                    };
+                    break;
 
-                        record.Complete(statusCode, body);
-                        await _unitOfWork.SaveChangesAsync(cancellationToken);
-                    }
-                    else
-                    {
-                        await _idempotencyRepository.DeleteAsync(record.Id, cancellationToken);
-                    }
+                default:
+                    throw new InvalidOperationException($"Bilinmeyen idempotency sonucu: {idempotency.Outcome}");
+            }
+        }
 
-                    return;
-                }
-            }
+        private async Task ExecuteAsync(Guid merchantId, Guid recordId, ActionExecutionDelegate next)
+        {
+            var executedContext = await next();
 
-            if (existingIdempotency is null)
+            if (executedContext.Exception is null && executedContext.Result is ObjectResult objectResult)
             {
-                context.Result = CreateProblem(context.HttpContext, "İstek işleniyor!",
-                    "Aynı Idempotency-Key ile gönderilen istek hâlâ işleniyor. Biraz sonra tekrar deneyin.",
-                    StatusCodes.Status409Conflict, ApiErrorCodes.IdempotencyRequestInProgress);
-            }
-            else if (existingIdempotency.RequestHash != requestHash)
-            {
-                context.Result = CreateProblem(context.HttpContext, "Key daha önce gelmiş!",
-                    "Bu Idempotency-Key farklı içerikli bir istek için zaten kullanılmış.",
-                    StatusCodes.Status422UnprocessableEntity, ApiErrorCodes.IdempotencyKeyReused);
-            }
-            else if (existingIdempotency.Status == IdempotencyStatus.InProgress)
-            {
-                context.Result = CreateProblem(context.HttpContext, "İstek işleniyor!",
-                    "Aynı Idempotency-Key ile gönderilen istek hâlâ işleniyor. Biraz sonra tekrar deneyin.",
-                    StatusCodes.Status409Conflict, ApiErrorCodes.IdempotencyRequestInProgress);
+                var statusCode = objectResult.StatusCode ?? StatusCodes.Status200OK;
+                var body = JsonSerializer.Serialize(objectResult.Value, _options.Value.JsonSerializerOptions);
+
+                await _coreClient.CompleteIdempotentRequestAsync(merchantId,
+                    new CompleteIdempotentRequestRequest(recordId, statusCode, body), CancellationToken.None);
             }
             else
             {
-                context.HttpContext.Response.Headers["Idempotent-Replayed"] = "true";
-                context.Result = new ContentResult
-                {
-                    StatusCode = existingIdempotency.ResponseStatusCode,
-                    Content = existingIdempotency.ResponseBody,
-                    ContentType = "application/json"
-                };
+                await _coreClient.ReleaseIdempotentRequestAsync(merchantId, recordId, CancellationToken.None);
             }
         }
 

@@ -13,20 +13,20 @@ public class CoreAccessTests(CoreFactory factory) : IClassFixture<CoreFactory>
     [InlineData(CoreFactory.NoPermissionKey, HttpStatusCode.Forbidden)]
     public async Task Every_operation_rejects_callers_without_permission(string? serviceKey, HttpStatusCode expected)
     {
-        foreach (var operation in Operations())
-            Assert.Equal((operation, expected), (operation, await CallAsync(operation, serviceKey)));
+        await Task.WhenAll(Operations().Select(async operation =>
+            Assert.Equal((operation, expected), (operation, await CallAsync(operation, serviceKey)))));
     }
 
     [Fact]
     public async Task Every_operation_is_open_to_at_least_one_service()
     {
-        foreach (var operation in Operations())
+        await Task.WhenAll(Operations().Select(async operation =>
         {
             var statuses = await Task.WhenAll(CoreFactory.ServiceKeys.Values.Select(key => CallAsync(operation, key)));
 
             Assert.True(statuses.Any(status => status is not (HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)),
                 $"{operation} is not open to any service");
-        }
+        }));
     }
 
     private List<string> Operations()

@@ -1,4 +1,5 @@
 using PSP.APPLICATION.Abstractions;
+using PSP.CONTRACTS;
 using PSP.CORE.Authentication;
 using PSP.INFRASTRUCTURE.Persistence;
 
@@ -14,9 +15,9 @@ public static class OperationEndPoints
     {
         return app.MapPost("/core/" + operationName,
             async (TRequest request, TOperation operation, PspDbContext dbContext, HttpContext httpContext,
-                ServiceKeyAuthenticator serviceKeyAuthenticator, CancellationToken cancellationToken) =>
+                ServiceKeyAuthenticator serviceKeyAuthenticator, CurrentMerchant currentMerchant, CancellationToken cancellationToken) =>
             {
-                var sKey = httpContext.Request.Headers["X-Service-Key"];
+                var sKey = httpContext.Request.Headers[CoreHeaders.ServiceKey];
 
                 var caller = serviceKeyAuthenticator.Authenticate(sKey);
 
@@ -27,6 +28,14 @@ public static class OperationEndPoints
                 if(!allowedServices.Contains(caller))
                     return Results.StatusCode(StatusCodes.Status403Forbidden);
                 
+                if (httpContext.Request.Headers.TryGetValue(CoreHeaders.MerchantId, out var merchantHeader))
+                {
+                    if (!Guid.TryParse(merchantHeader, out var merchantId))
+                        throw new BadHttpRequestException($"{CoreHeaders.MerchantId} başlığı geçersiz!");
+
+                    currentMerchant.Id = merchantId;
+                }
+
                 await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
                 var response = await operation.ExecuteAsync(request, cancellationToken);
                 if (response is null)

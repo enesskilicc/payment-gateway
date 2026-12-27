@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using PSP.API.Authentication;
-using PSP.APPLICATION.ApiKeys;
+using PSP.CONTRACTS;
 
 namespace PSP.API.Controllers
 {
@@ -10,18 +10,18 @@ namespace PSP.API.Controllers
     [ApiController]
     public class ApiKeysController : ControllerBase
     {
-        private readonly ApiKeyService _apiKeyService;
+        private readonly CoreClient _coreClient;
 
-        public ApiKeysController(ApiKeyService apiKeyService)
+        public ApiKeysController(CoreClient coreClient)
         {
-            _apiKeyService = apiKeyService;
+            _coreClient = coreClient;
         }
         [HttpPost]
         [Authorize(Policy = AuthorizationPolicies.MerchantPanelWrite)]
         public async Task<IActionResult> Create(CancellationToken cancellationToken)
         {
             var merchantId = User.GetMerchantId();
-            var apiKey = await _apiKeyService.CreateAsync(merchantId, cancellationToken);
+            var apiKey = await _coreClient.CreateApiKeyAsync(merchantId, cancellationToken);
 
             if (apiKey is null)
                 return NotFound();
@@ -33,9 +33,9 @@ namespace PSP.API.Controllers
         public async Task<IActionResult> Revoke(Guid keyId, CancellationToken cancellationToken)
         {
             var merchantId = User.GetMerchantId();
-            var result = await _apiKeyService.RevokeAsync(keyId, merchantId, cancellationToken);
+            var result = await _coreClient.RevokeApiKeyAsync(merchantId, keyId, cancellationToken);
 
-            if (!result)
+            if (result is null)
                 return NotFound();
 
             return NoContent();
@@ -46,9 +46,9 @@ namespace PSP.API.Controllers
         public async Task<IActionResult> List(CancellationToken cancellationToken)
         {
             var merchantId = User.GetMerchantId();
-            var result = await _apiKeyService.ListAsync(merchantId,cancellationToken);
+            var result = await _coreClient.ListApiKeysAsync(merchantId, cancellationToken);
             
-            return Ok(result);
+            return Ok(result.Items);
         }
     }
 }

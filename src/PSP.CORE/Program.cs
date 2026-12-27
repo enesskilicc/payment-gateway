@@ -1,7 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using PSP.APPLICATION;
+using PSP.APPLICATION.ApiKeys;
+using PSP.APPLICATION.Idempotency;
 using PSP.APPLICATION.Merchants;
 using PSP.CONTRACTS;
+using PSP.CONTRACTS.ApiKeys;
+using PSP.CONTRACTS.Idempotency;
 using PSP.CONTRACTS.Merchants;
 using PSP.CORE;
 using PSP.CORE.Authentication;
@@ -31,7 +35,19 @@ if (args.Contains("--migrate"))
 app.UseExceptionHandler();
 app.MapGet("/health", () => Results.Ok(new { status = "Healthy" }));
 
-app.MapOperation<GetMerchantOperation, GetMerchantRequest, GetMerchantResponse>(OperationNames.GetMerchant,"Api");
+app.MapOperation<CreateMerchantOperation, CreateMerchantRequest, CreateMerchantResponse>(OperationNames.CreateMerchant, "Api");
+app.MapOperation<GetMerchantOperation, GetMerchantRequest, GetMerchantResponse>(OperationNames.GetMerchant, "Api");
+app.MapOperation<GetMerchantDetailsOperation, GetMerchantDetailsRequest, MerchantDetailsResponse>(OperationNames.GetMerchantDetails, "Api");
+app.MapOperation<UpdateMerchantDetailsOperation, UpdateMerchantDetailsRequest, MerchantDetailsResponse>(OperationNames.UpdateMerchantDetails, "Api");
+
+app.MapOperation<CreateApiKeyOperation, CreateApiKeyRequest, CreateApiKeyResponse>(OperationNames.CreateApiKey, "Api");
+app.MapOperation<ListApiKeysOperation, ListApiKeysRequest, ListApiKeysResponse>(OperationNames.ListApiKeys, "Api");
+app.MapOperation<RevokeApiKeyOperation, RevokeApiKeyRequest, RevokeApiKeyResponse>(OperationNames.RevokeApiKey, "Api");
+app.MapOperation<AuthenticateApiKeyOperation, AuthenticateApiKeyRequest, AuthenticateApiKeyResponse>(OperationNames.AuthenticateApiKey, "Api");
+
+app.MapOperation<BeginIdempotentRequestOperation, BeginIdempotentRequestRequest, BeginIdempotentRequestResponse>(OperationNames.BeginIdempotentRequest, "Api");
+app.MapOperation<CompleteIdempotentRequestOperation, CompleteIdempotentRequestRequest, CompleteIdempotentRequestResponse>(OperationNames.CompleteIdempotentRequest, "Api");
+app.MapOperation<ReleaseIdempotentRequestOperation, ReleaseIdempotentRequestRequest, ReleaseIdempotentRequestResponse>(OperationNames.ReleaseIdempotentRequest, "Api");
 
 
 app.Run();

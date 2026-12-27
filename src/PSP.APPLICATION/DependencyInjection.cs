@@ -1,6 +1,7 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection;
+using PSP.APPLICATION.Abstractions;
 using PSP.APPLICATION.ApiKeys;
-using PSP.APPLICATION.Authentication;
+using PSP.APPLICATION.Idempotency;
 using PSP.APPLICATION.Merchants;
 using PSP.APPLICATION.Payments;
 
@@ -10,11 +11,22 @@ namespace PSP.APPLICATION
     {
         public static IServiceCollection AddApplication(this IServiceCollection services)
         {
+            services.AddScoped<CurrentMerchant>();
             services.AddScoped<PaymentService>();
-            services.AddScoped<ApiKeyService>();
-            services.AddScoped<MerchantService>();
-            services.AddScoped<ApiKeyAuthenticator>();
+
+            services.AddScoped<CreateMerchantOperation>();
             services.AddScoped<GetMerchantOperation>();
+            services.AddScoped<GetMerchantDetailsOperation>();
+            services.AddScoped<UpdateMerchantDetailsOperation>();
+
+            services.AddScoped<CreateApiKeyOperation>();
+            services.AddScoped<ListApiKeysOperation>();
+            services.AddScoped<RevokeApiKeyOperation>();
+            services.AddScoped<AuthenticateApiKeyOperation>();
+
+            services.AddScoped<BeginIdempotentRequestOperation>();
+            services.AddScoped<CompleteIdempotentRequestOperation>();
+            services.AddScoped<ReleaseIdempotentRequestOperation>();
 
             return services;
         }

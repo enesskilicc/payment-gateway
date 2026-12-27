@@ -1,9 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using PSP.APPLICATION.Abstractions;
 using PSP.APPLICATION.Idempotency;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace PSP.INFRASTRUCTURE.Persistence.Repositories
 {
@@ -16,10 +13,20 @@ namespace PSP.INFRASTRUCTURE.Persistence.Repositories
             _context = context;
         }
 
-        public Task AddAsync(IdempotencyRecord record, CancellationToken cancellationToken)
+        public async Task<bool> TryAddAsync(IdempotencyRecord record, CancellationToken cancellationToken)
         {
             _context.IdempotencyRecords.Add(record);
-            return Task.CompletedTask;
+
+            try
+            {
+                await _context.SaveChangesAsync(cancellationToken);
+                return true;
+            }
+            catch (DbUpdateException ex) when (ex.IsUniqueViolation())
+            {
+                _context.Entry(record).State = EntityState.Detached;
+                return false;
+            }
         }
 
         public Task<IdempotencyRecord?> GetAsync(Guid merchantId, string key, CancellationToken cancellationToken)
@@ -27,9 +34,9 @@ namespace PSP.INFRASTRUCTURE.Persistence.Repositories
             return _context.IdempotencyRecords.FirstOrDefaultAsync(x=>x.MerchantId == merchantId && x.Key == key,cancellationToken);
         }
 
-        public void Remove(IdempotencyRecord record)
+        public Task<IdempotencyRecord?> GetByIdAsync(Guid id, Guid merchantId, CancellationToken cancellationToken)
         {
-            _context.IdempotencyRecords.Remove(record);
+            return _context.IdempotencyRecords.FirstOrDefaultAsync(x=>x.Id == id && x.MerchantId == merchantId,cancellationToken);
         }
 
         public Task DeleteAsync(Guid id, CancellationToken cancellationToken)
