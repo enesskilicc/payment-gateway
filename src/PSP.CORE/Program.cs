@@ -1,8 +1,12 @@
+using Microsoft.EntityFrameworkCore;
 using PSP.APPLICATION;
 using PSP.APPLICATION.Merchants;
 using PSP.CONTRACTS;
 using PSP.CONTRACTS.Merchants;
+using PSP.CORE;
+using PSP.CORE.ExceptionHandling;
 using PSP.INFRASTRUCTURE;
+using PSP.INFRASTRUCTURE.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,15 +15,22 @@ var connectionString = builder.Configuration.GetConnectionString("Default") ?? t
 builder.Services.AddInfrastructure(connectionString);
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddApplication();
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 var app = builder.Build();
+
+if (args.Contains("--migrate"))
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    await scope.ServiceProvider.GetRequiredService<PspDbContext>().Database.MigrateAsync();
+    return;
+}
+app.UseExceptionHandler();
 app.MapGet("/health", () => Results.Ok(new { status = "Healthy" }));
 
-app.MapPost("/core/" + OperationNames.GetMerchant, async (GetMerchantRequest request, GetMerchantOperation operation, CancellationToken cancellationToken) =>
-{
-    var response =  await operation.ExecuteAsync(request, cancellationToken);
-    return response is null ? Results.NotFound() :  Results.Ok(response);
-});
+app.MapOperation<GetMerchantOperation, GetMerchantRequest, GetMerchantResponse>(OperationNames.GetMerchant);
+
 
 
 

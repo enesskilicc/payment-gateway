@@ -32,17 +32,22 @@ var pspDatabase = builder.AddSqlServer("sqlserver")
         GO
         """);
 
+var migration = builder.AddDotnetProject("psp-migrate", "../PSP.CORE/PSP.CORE.csproj", options => options.ExcludeLaunchProfile = true)
+    .WithArgs("--migrate")
+    .WithReference(pspDatabase, connectionName: "Default")
+    .WaitFor(pspDatabase);
+
 builder.AddDotnetProject("psp-core", "../PSP.CORE/PSP.CORE.csproj", options => options.LaunchProfileName = "https")
     .WithReference(pspDatabase, connectionName: "Default")
     .WithHttpHealthCheck("/health")
-    .WaitFor(pspDatabase);
+    .WaitForCompletion(migration);
 
 var api = builder.AddDotnetProject("psp-api", "../PSP.API/PSP.API.csproj", options => options.LaunchProfileName = "https")
     .WithEnvironment("Keycloak__Authority", authority)
     .WithReference(pspDatabase, connectionName: "Default")
     .WithHttpHealthCheck("/api/health")
     .WaitFor(keycloak)
-    .WaitFor(pspDatabase);
+    .WaitForCompletion(migration);
 
 builder.AddDotnetProject("psp-web", "../PSP.WEB/PSP.WEB.csproj", options => options.LaunchProfileName = "https")
     .WithEnvironment("Keycloak__Authority", authority)
