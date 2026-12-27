@@ -7,6 +7,7 @@
     <Project Path="src/PSP.CORE/PSP.CORE.csproj" />
     <Project Path="src/PSP.DOMAIN/PSP.DOMAIN.csproj" Id="7a2b112a-8538-4752-8276-288955babdae" />
     <Project Path="src/PSP.INFRASTRUCTURE/PSP.INFRASTRUCTURE.csproj" Id="bc049a33-58c4-4b02-9f7d-7324c0947218" />
+    <Project Path="src/PSP.POSWS/PSP.POSWS.csproj" />
     <Project Path="src/PSP.WEB/PSP.WEB.csproj" Id="5f19bedd-6061-4a10-999b-b890a21b1b80" />
   </Folder>
   <Folder Name="/tests/">
