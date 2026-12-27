@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\PSP.API\PSP.API.csproj" />
+    <ProjectReference Include="..\..\src\PSP.CORE\PSP.CORE.csproj" Aliases="core" />
   </ItemGroup>
 
   <ItemGroup>

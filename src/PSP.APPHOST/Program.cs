@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using Microsoft.Extensions.Configuration;
 
 var builder = DistributedApplication.CreateBuilder(args);
@@ -5,6 +7,7 @@ var builder = DistributedApplication.CreateBuilder(args);
 var keycloakAdminPassword = AddGeneratedSecret("keycloak-admin-password");
 var webClientSecret = AddGeneratedSecret("enespay-web-client-secret");
 var devUserPassword = AddGeneratedSecret("dev-user-password");
+var apiServiceKey = AddGeneratedSecret("psp-api-service-key");
 
 var keycloak = builder.AddContainer("keycloak", "quay.io/keycloak/keycloak", "26.8.2")
     .WithArgs("start-dev", "--import-realm")
@@ -39,12 +42,14 @@ var migration = builder.AddDotnetProject("psp-migrate", "../PSP.CORE/PSP.CORE.cs
 
 builder.AddDotnetProject("psp-core", "../PSP.CORE/PSP.CORE.csproj", options => options.LaunchProfileName = "https")
     .WithReference(pspDatabase, connectionName: "Default")
+    .WithEnvironment(async context => context.EnvironmentVariables["ServiceKeys__Api"] = await HashAsync(apiServiceKey, context.CancellationToken))
     .WithHttpHealthCheck("/health")
     .WaitForCompletion(migration);
 
 var api = builder.AddDotnetProject("psp-api", "../PSP.API/PSP.API.csproj", options => options.LaunchProfileName = "https")
     .WithEnvironment("Keycloak__Authority", authority)
     .WithReference(pspDatabase, connectionName: "Default")
+    .WithEnvironment("Core__ServiceKey", apiServiceKey)
     .WithHttpHealthCheck("/api/health")
     .WaitFor(keycloak)
     .WaitForCompletion(migration);
@@ -59,3 +64,11 @@ builder.Build().Run();
 
 IResourceBuilder<ParameterResource> AddGeneratedSecret(string name) =>
     builder.AddParameter(name, new GenerateParameterDefault { MinLength = 24, Special = false }, secret: true, persist: true);
+
+async Task<string> HashAsync(IResourceBuilder<ParameterResource> parameter, CancellationToken cancellationToken)
+{
+    var value = await parameter.Resource.GetValueAsync(cancellationToken)
+        ?? throw new InvalidOperationException($"{parameter.Resource.Name} parametresi boş!");
+
+    return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(value)));
+}

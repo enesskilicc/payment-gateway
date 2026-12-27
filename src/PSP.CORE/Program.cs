@@ -4,6 +4,7 @@ using PSP.APPLICATION.Merchants;
 using PSP.CONTRACTS;
 using PSP.CONTRACTS.Merchants;
 using PSP.CORE;
+using PSP.CORE.Authentication;
 using PSP.CORE.ExceptionHandling;
 using PSP.INFRASTRUCTURE;
 using PSP.INFRASTRUCTURE.Persistence;
@@ -15,6 +16,7 @@ var connectionString = builder.Configuration.GetConnectionString("Default") ?? t
 builder.Services.AddInfrastructure(connectionString);
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddApplication();
+builder.Services.AddSingleton<ServiceKeyAuthenticator>();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
@@ -29,9 +31,7 @@ if (args.Contains("--migrate"))
 app.UseExceptionHandler();
 app.MapGet("/health", () => Results.Ok(new { status = "Healthy" }));
 
-app.MapOperation<GetMerchantOperation, GetMerchantRequest, GetMerchantResponse>(OperationNames.GetMerchant);
-
-
+app.MapOperation<GetMerchantOperation, GetMerchantRequest, GetMerchantResponse>(OperationNames.GetMerchant,"Api");
 
 
 app.Run();
