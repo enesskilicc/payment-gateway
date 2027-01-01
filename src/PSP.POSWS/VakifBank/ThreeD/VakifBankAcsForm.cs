@@ -1,6 +1,6 @@
 using System.Net;
 
-namespace PSP.POSWS.VakifBank;
+namespace PSP.POSWS.VakifBank.ThreeD;
 
 public static class VakifBankAcsForm
 {

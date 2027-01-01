@@ -2,7 +2,7 @@ using System.Xml.Linq;
 
 namespace PSP.POSWS.VakifBank;
 
-public class VakifBankSaleResponse
+public class VakifBankVposResponse
 {
     public bool IsApproved { get; private set; }
     public string? ResultCode { get; private set; }
@@ -12,12 +12,12 @@ public class VakifBankSaleResponse
     public string? Rrn { get; private set; }
     public string? HostDate { get; private set; }
 
-    public static VakifBankSaleResponse Parse(string xml)
+    public static VakifBankVposResponse Parse(string xml)
     {
         var root = XElement.Parse(xml);
         
 
-        var vakifBankSaleResponse = new VakifBankSaleResponse
+        var vakifBankSaleResponse = new VakifBankVposResponse
         {
             IsApproved =  root?.Element("ResultCode")?.Value == "0000",
             ResultCode = root?.Element("ResultCode")?.Value,

@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace PSP.POSWS.VakifBank;
+namespace PSP.POSWS.VakifBank.ThreeD;
 
 public class VakifBankEnrollment
 {

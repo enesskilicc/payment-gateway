@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Xml.Linq;
 
-namespace PSP.POSWS.VakifBank;
+namespace PSP.POSWS.VakifBank.Sale;
 
 public static class VakifBankSaleRequest
 {

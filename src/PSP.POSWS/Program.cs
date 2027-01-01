@@ -1,6 +1,8 @@
 using System.Text;
 using PSP.POSWS.GarantiBBVA;
-using PSP.POSWS.VakifBank;
+using PSP.POSWS.VakifBank.Cancel;
+using PSP.POSWS.VakifBank.Sale;
+using PSP.POSWS.VakifBank.ThreeD;
 
 var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
@@ -49,5 +51,11 @@ app.MapPost("/vakifbank/failure", async (HttpRequest request) =>
     return Results.Json(form.ToDictionary(x => x.Key, x => x.Value.ToString()));
 });
 
+app.MapGet("/vakifbank/cancel/{transactionId}", async (string transactionId) =>
+{
+    var cancelResponse = await new VakifBankCancel().Send(transactionId,"127.0.0.1");
+
+    return Results.Json(cancelResponse);
+});
 
 app.Run();
