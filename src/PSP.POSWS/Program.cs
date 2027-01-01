@@ -1,6 +1,7 @@
 using System.Text;
 using PSP.POSWS.GarantiBBVA;
 using PSP.POSWS.VakifBank.Cancel;
+using PSP.POSWS.VakifBank.Refund;
 using PSP.POSWS.VakifBank.Sale;
 using PSP.POSWS.VakifBank.ThreeD;
 
@@ -57,5 +58,13 @@ app.MapGet("/vakifbank/cancel/{transactionId}", async (string transactionId) =>
 
     return Results.Json(cancelResponse);
 });
+
+app.MapGet("/vakifbank/refund/{transactionId}/{amount}", async (string transactionId,decimal amount) =>
+{
+    var refundResponse = await new VakifBankRefund().Send(transactionId,amount,949,"127.0.0.1");
+
+    return Results.Json(refundResponse);
+});
+
 
 app.Run();
