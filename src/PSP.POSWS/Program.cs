@@ -1,4 +1,5 @@
 using System.Text;
+using PSP.CONTRACTS;
 using PSP.POSWS.GarantiBBVA;
 using PSP.POSWS.VakifBank.Cancel;
 using PSP.POSWS.VakifBank.Refund;
@@ -6,6 +7,17 @@ using PSP.POSWS.VakifBank.Sale;
 using PSP.POSWS.VakifBank.ThreeD;
 
 var builder = WebApplication.CreateBuilder(args);
+
+var coreBaseUrl = builder.Configuration["Core:BaseUrl"]
+                  ?? throw new InvalidOperationException("Core:BaseUrl ayarı bulunamadı!");
+var coreServiceKey = builder.Configuration["Core:ServiceKey"]
+                     ?? throw new InvalidOperationException("Core:ServiceKey ayarı bulunamadı!");
+
+builder.Services.AddHttpClient<CoreClient>(client =>
+{
+    client.BaseAddress = new Uri(coreBaseUrl);
+    client.DefaultRequestHeaders.Add(CoreHeaders.ServiceKey, coreServiceKey);
+});
 var app = builder.Build();
 
 app.MapGet("/", async () =>
@@ -65,6 +77,7 @@ app.MapGet("/vakifbank/refund/{transactionId}/{amount}", async (string transacti
 
     return Results.Json(refundResponse);
 });
+
 
 
 app.Run();

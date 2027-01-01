@@ -42,5 +42,6 @@ public enum PaymentStatus
     Refunded = 5,
     Failed = 6,
     PartiallyRefunded = 7,
-    Expired = 8
+    Expired = 8,
+    Processing = 9
 }

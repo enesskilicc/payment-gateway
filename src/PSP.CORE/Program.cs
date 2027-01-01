@@ -54,6 +54,8 @@ app.MapOperation<ConfirmPaymentOperation, ConfirmPaymentRequest, PaymentResponse
 app.MapOperation<CapturePaymentOperation, CapturePaymentRequest, PaymentResponse>(OperationNames.CapturePayment, "Api");
 app.MapOperation<VoidPaymentOperation, VoidPaymentRequest, PaymentResponse>(OperationNames.VoidPayment, "Api");
 app.MapOperation<RefundPaymentOperation, RefundPaymentRequest, PaymentResponse>(OperationNames.RefundPayment, "Api");
+app.MapOperation<BeginSaleOperation, BeginSaleRequest, BeginSaleResponse>(OperationNames.BeginSale, "Posws");
+app.MapOperation<CompleteSaleOperation, CompleteSaleRequest, PaymentResponse>(OperationNames.CompleteSale, "Posws");
 
 app.MapOperation<BeginIdempotentRequestOperation, BeginIdempotentRequestRequest, BeginIdempotentRequestResponse>(OperationNames.BeginIdempotentRequest, "Api");
 app.MapOperation<CompleteIdempotentRequestOperation, CompleteIdempotentRequestRequest, CompleteIdempotentRequestResponse>(OperationNames.CompleteIdempotentRequest, "Api");

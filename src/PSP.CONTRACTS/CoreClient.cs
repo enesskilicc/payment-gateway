@@ -10,7 +10,8 @@ namespace PSP.CONTRACTS;
 
 public sealed class CoreClient(HttpClient httpClient)
 {
-    public Task<CreateMerchantResponse> CreateMerchantAsync(CreateMerchantRequest request, CancellationToken cancellationToken) =>
+    public Task<CreateMerchantResponse> CreateMerchantAsync(CreateMerchantRequest request,
+        CancellationToken cancellationToken) =>
         SendRequiredAsync<CreateMerchantRequest, CreateMerchantResponse>(
             OperationNames.CreateMerchant, request, null, cancellationToken);
 
@@ -18,11 +19,13 @@ public sealed class CoreClient(HttpClient httpClient)
         SendAsync<GetMerchantRequest, GetMerchantResponse>(
             OperationNames.GetMerchant, new GetMerchantRequest(merchantId), null, cancellationToken);
 
-    public Task<MerchantDetailsResponse?> GetMerchantDetailsAsync(Guid merchantId, CancellationToken cancellationToken) =>
+    public Task<MerchantDetailsResponse?>
+        GetMerchantDetailsAsync(Guid merchantId, CancellationToken cancellationToken) =>
         SendAsync<GetMerchantDetailsRequest, MerchantDetailsResponse>(
             OperationNames.GetMerchantDetails, new GetMerchantDetailsRequest(), merchantId, cancellationToken);
 
-    public Task<MerchantDetailsResponse?> UpdateMerchantDetailsAsync(Guid merchantId, UpdateMerchantDetailsRequest request,
+    public Task<MerchantDetailsResponse?> UpdateMerchantDetailsAsync(Guid merchantId,
+        UpdateMerchantDetailsRequest request,
         CancellationToken cancellationToken) =>
         SendAsync<UpdateMerchantDetailsRequest, MerchantDetailsResponse>(
             OperationNames.UpdateMerchantDetails, request, merchantId, cancellationToken);
@@ -35,39 +38,48 @@ public sealed class CoreClient(HttpClient httpClient)
         SendRequiredAsync<ListApiKeysRequest, ListApiKeysResponse>(
             OperationNames.ListApiKeys, new ListApiKeysRequest(), merchantId, cancellationToken);
 
-    public Task<RevokeApiKeyResponse?> RevokeApiKeyAsync(Guid merchantId, Guid keyId, CancellationToken cancellationToken) =>
+    public Task<RevokeApiKeyResponse?> RevokeApiKeyAsync(Guid merchantId, Guid keyId,
+        CancellationToken cancellationToken) =>
         SendAsync<RevokeApiKeyRequest, RevokeApiKeyResponse>(
             OperationNames.RevokeApiKey, new RevokeApiKeyRequest(keyId), merchantId, cancellationToken);
 
-    public Task<AuthenticateApiKeyResponse?> AuthenticateApiKeyAsync(string keyHash, CancellationToken cancellationToken) =>
+    public Task<AuthenticateApiKeyResponse?> AuthenticateApiKeyAsync(string keyHash,
+        CancellationToken cancellationToken) =>
         SendAsync<AuthenticateApiKeyRequest, AuthenticateApiKeyResponse>(
             OperationNames.AuthenticateApiKey, new AuthenticateApiKeyRequest(keyHash), null, cancellationToken);
 
-    public Task<PaymentResponse> CreatePaymentAsync(Guid merchantId, CreatePaymentRequest request, CancellationToken cancellationToken) =>
+    public Task<PaymentResponse> CreatePaymentAsync(Guid merchantId, CreatePaymentRequest request,
+        CancellationToken cancellationToken) =>
         SendRequiredAsync<CreatePaymentRequest, PaymentResponse>(
             OperationNames.CreatePayment, request, merchantId, cancellationToken);
 
-    public Task<PaymentResponse?> GetPaymentAsync(Guid merchantId, Guid paymentId, CancellationToken cancellationToken) =>
+    public Task<PaymentResponse?>
+        GetPaymentAsync(Guid merchantId, Guid paymentId, CancellationToken cancellationToken) =>
         SendAsync<GetPaymentRequest, PaymentResponse>(
             OperationNames.GetPayment, new GetPaymentRequest(paymentId), merchantId, cancellationToken);
 
-    public Task<PagedResponse<PaymentResponse>> ListPaymentsAsync(Guid merchantId, ListPaymentsRequest request, CancellationToken cancellationToken) =>
+    public Task<PagedResponse<PaymentResponse>> ListPaymentsAsync(Guid merchantId, ListPaymentsRequest request,
+        CancellationToken cancellationToken) =>
         SendRequiredAsync<ListPaymentsRequest, PagedResponse<PaymentResponse>>(
             OperationNames.ListPayments, request, merchantId, cancellationToken);
 
-    public Task<PaymentResponse?> ConfirmPaymentAsync(Guid merchantId, Guid paymentId, CancellationToken cancellationToken) =>
+    public Task<PaymentResponse?> ConfirmPaymentAsync(Guid merchantId, Guid paymentId,
+        CancellationToken cancellationToken) =>
         SendAsync<ConfirmPaymentRequest, PaymentResponse>(
             OperationNames.ConfirmPayment, new ConfirmPaymentRequest(paymentId), merchantId, cancellationToken);
 
-    public Task<PaymentResponse?> CapturePaymentAsync(Guid merchantId, Guid paymentId, long? amount, CancellationToken cancellationToken) =>
+    public Task<PaymentResponse?> CapturePaymentAsync(Guid merchantId, Guid paymentId, long? amount,
+        CancellationToken cancellationToken) =>
         SendAsync<CapturePaymentRequest, PaymentResponse>(
             OperationNames.CapturePayment, new CapturePaymentRequest(paymentId, amount), merchantId, cancellationToken);
 
-    public Task<PaymentResponse?> VoidPaymentAsync(Guid merchantId, Guid paymentId, CancellationToken cancellationToken) =>
+    public Task<PaymentResponse?>
+        VoidPaymentAsync(Guid merchantId, Guid paymentId, CancellationToken cancellationToken) =>
         SendAsync<VoidPaymentRequest, PaymentResponse>(
             OperationNames.VoidPayment, new VoidPaymentRequest(paymentId), merchantId, cancellationToken);
 
-    public Task<PaymentResponse?> RefundPaymentAsync(Guid merchantId, Guid paymentId, long? amount, CancellationToken cancellationToken) =>
+    public Task<PaymentResponse?> RefundPaymentAsync(Guid merchantId, Guid paymentId, long? amount,
+        CancellationToken cancellationToken) =>
         SendAsync<RefundPaymentRequest, PaymentResponse>(
             OperationNames.RefundPayment, new RefundPaymentRequest(paymentId, amount), merchantId, cancellationToken);
 
@@ -83,12 +95,26 @@ public sealed class CoreClient(HttpClient httpClient)
 
     public Task ReleaseIdempotentRequestAsync(Guid merchantId, Guid recordId, CancellationToken cancellationToken) =>
         SendRequiredAsync<ReleaseIdempotentRequestRequest, ReleaseIdempotentRequestResponse>(
-            OperationNames.ReleaseIdempotentRequest, new ReleaseIdempotentRequestRequest(recordId), merchantId, cancellationToken);
+            OperationNames.ReleaseIdempotentRequest, new ReleaseIdempotentRequestRequest(recordId), merchantId,
+            cancellationToken);
 
     private async Task<TResponse> SendRequiredAsync<TRequest, TResponse>(string operationName, TRequest request,
         Guid? merchantId, CancellationToken cancellationToken) where TResponse : class =>
         await SendAsync<TRequest, TResponse>(operationName, request, merchantId, cancellationToken)
         ?? throw new InvalidOperationException($"Core {operationName} işlemine boş yanıt döndü!");
+
+
+    public Task<BeginSaleResponse?>
+        BeginSaleAsync(Guid merchantId, Guid paymentId, CancellationToken cancellationToken) =>
+        SendAsync<BeginSaleRequest, BeginSaleResponse>(
+            OperationNames.BeginSale, new BeginSaleRequest(paymentId), merchantId, cancellationToken);
+
+
+    public Task<PaymentResponse?> CompleteSaleAsync(Guid merchantId, CompleteSaleRequest request,
+        CancellationToken cancellationToken) =>
+        SendAsync<CompleteSaleRequest, PaymentResponse>(
+            OperationNames.CompleteSale, request, merchantId, cancellationToken);
+
 
     private async Task<TResponse?> SendAsync<TRequest, TResponse>(string operationName, TRequest request,
         Guid? merchantId, CancellationToken cancellationToken) where TResponse : class

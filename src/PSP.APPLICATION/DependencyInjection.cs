@@ -31,6 +31,8 @@ namespace PSP.APPLICATION
             services.AddScoped<CapturePaymentOperation>();
             services.AddScoped<VoidPaymentOperation>();
             services.AddScoped<RefundPaymentOperation>();
+            services.AddScoped<BeginSaleOperation>();
+            services.AddScoped<CompleteSaleOperation>();
 
             services.AddScoped<BeginIdempotentRequestOperation>();
             services.AddScoped<CompleteIdempotentRequestOperation>();

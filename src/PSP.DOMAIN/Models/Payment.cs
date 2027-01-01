@@ -21,7 +21,7 @@ namespace PSP.DOMAIN.Models
         public Money AuthorizedAmount { get; private set; }
 
         public DateTimeOffset ExpiresAt { get; private set; }
-        
+
         public byte[] RowVersion { get; private set; } = [];
 
         public PaymentCustomer? Customer { get; private set; }
@@ -33,7 +33,7 @@ namespace PSP.DOMAIN.Models
         public IReadOnlyCollection<PaymentAddress> Addresses => _addresses;
 
         private readonly List<PaymentAttempt> _paymentAttempts = [];
-        
+
         public IReadOnlyCollection<PaymentAttempt> PaymentAttempts => _paymentAttempts;
 
 
@@ -75,8 +75,26 @@ namespace PSP.DOMAIN.Models
                 throw new DomainConflictException(DomainErrorCodes.PaymentNotAuthorizable,
                     "İşlem otorizasyon için uygun değil!");
 
-            AuthorizedAmount = Amount with{};
+            AuthorizedAmount = Amount with { };
             Status = PaymentStatus.Authorized;
+        }
+
+        public void StartProcessing(DateTimeOffset now)
+        {
+            EnsureConfirmable(now);
+            Status = PaymentStatus.Processing;
+        }
+
+        public void CompleteSale()
+        {
+            if (Status != PaymentStatus.Processing)
+                throw new DomainConflictException(DomainErrorCodes.PaymentNotCapturable,
+                    "İşlem sale için uygun değil!");
+
+            AuthorizedAmount = Amount with { };
+            CapturedAmount = Amount with { };
+
+            Status = PaymentStatus.Captured;
         }
 
         public void Capture(Money amount)
@@ -108,7 +126,7 @@ namespace PSP.DOMAIN.Models
 
         public void Fail()
         {
-            if (Status != PaymentStatus.Pending)
+            if (Status != PaymentStatus.Pending && Status != PaymentStatus.Processing)
                 throw new DomainConflictException(DomainErrorCodes.PaymentAlreadyProcessed, "İşlem zaten başlamış!");
 
             Status = PaymentStatus.Failed;
@@ -217,9 +235,9 @@ namespace PSP.DOMAIN.Models
 
         public bool IsExpired(DateTimeOffset now)
         {
-            if(Status == PaymentStatus.Pending && ExpiresAt < now)
+            if (Status == PaymentStatus.Pending && ExpiresAt < now)
                 return true;
-            
+
             return false;
         }
 

@@ -13,6 +13,8 @@ public static class OperationNames
     public const string AuthenticateApiKey = "AuthenticateApiKey";
 
     public const string CreatePayment = "CreatePayment";
+    public const string BeginSale = "BeginSale";
+    public const string CompleteSale = "CompleteSale";
     public const string GetPayment = "GetPayment";
     public const string ListPayments = "ListPayments";
     public const string ConfirmPayment = "ConfirmPayment";

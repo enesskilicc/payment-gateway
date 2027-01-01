@@ -8,6 +8,7 @@ var keycloakAdminPassword = AddGeneratedSecret("keycloak-admin-password");
 var webClientSecret = AddGeneratedSecret("enespay-web-client-secret");
 var devUserPassword = AddGeneratedSecret("dev-user-password");
 var apiServiceKey = AddGeneratedSecret("psp-api-service-key");
+var poswsServiceKey = AddGeneratedSecret("psp-posws-service-key");
 
 var keycloak = builder.AddContainer("keycloak", "quay.io/keycloak/keycloak", "26.8.2")
     .WithArgs("start-dev", "--import-realm")
@@ -43,8 +44,15 @@ var migration = builder.AddDotnetProject("psp-migrate", "../PSP.CORE/PSP.CORE.cs
 var core = builder.AddDotnetProject("psp-core", "../PSP.CORE/PSP.CORE.csproj", options => options.LaunchProfileName = "https")
     .WithReference(pspDatabase, connectionName: "Default")
     .WithEnvironment(async context => context.EnvironmentVariables["ServiceKeys__Api"] = await HashAsync(apiServiceKey, context.CancellationToken))
+    .WithEnvironment(async context => context.EnvironmentVariables["ServiceKeys__Posws"] = await HashAsync(poswsServiceKey, context.CancellationToken))
     .WithHttpHealthCheck("/health")
     .WaitForCompletion(migration);
+
+builder.AddDotnetProject("psp-posws", "../PSP.POSWS/PSP.POSWS.csproj", options => options.LaunchProfileName = "http")
+    .WithEnvironment("Core__BaseUrl", core.GetEndpoint("https"))
+    .WithEnvironment("Core__ServiceKey", poswsServiceKey)
+    .WaitFor(core);
+
 
 var api = builder.AddDotnetProject("psp-api", "../PSP.API/PSP.API.csproj", options => options.LaunchProfileName = "https")
     .WithEnvironment("Keycloak__Authority", authority)

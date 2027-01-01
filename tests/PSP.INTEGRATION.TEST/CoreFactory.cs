@@ -14,7 +14,8 @@ public sealed class CoreFactory : WebApplicationFactory<ServiceKeyAuthenticator>
 
     public static readonly IReadOnlyDictionary<string, string> ServiceKeys = new Dictionary<string, string>
     {
-        ["Api"] = "api-service-key"
+        ["Api"] = "api-service-key",
+        ["Posws"] = "posws-service-key"
     };
 
     public string ConnectionString { get; init; } =
