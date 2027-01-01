@@ -1,5 +1,6 @@
 using System.Text;
 using PSP.POSWS.GarantiBBVA;
+using PSP.POSWS.VakifBank;
 
 var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
@@ -12,6 +13,40 @@ app.MapGet("/", async () =>
     var response = await client.PostAsync(GarantiBBVASettings.Address,
         new StringContent(xml, Encoding.UTF8, "application/xml"));
     return await response.Content.ReadAsStringAsync();
+});
+
+app.MapGet("/vakifbank", async () =>
+{
+    var enrollment = await new VakifBankEnrollment().Send();
+
+    if (enrollment.Status != "Y")
+    {
+        return Results.Json(enrollment);
+    }
+
+    var html = VakifBankAcsForm.Create(enrollment);
+
+    return Results.Content(html, "text/html");
+});
+
+app.MapPost("/vakifbank/success", async (HttpRequest request) =>
+{
+    var form = await request.ReadFormAsync();
+
+    if (form["Status"].ToString() != "Y" || form["MdStatus"].ToString() != "1")
+    {
+        return Results.Json(form.ToDictionary(x => x.Key, x => x.Value.ToString()));
+    }
+
+    var result = await new VakifBankSale().Send(form["Eci"].ToString(), form["Cavv"].ToString(),
+        form["VerifyEnrollmentRequestId"].ToString());
+    return Results.Json(result);
+});
+
+app.MapPost("/vakifbank/failure", async (HttpRequest request) =>
+{
+    var form = await request.ReadFormAsync();
+    return Results.Json(form.ToDictionary(x => x.Key, x => x.Value.ToString()));
 });
 
 
